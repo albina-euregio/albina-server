@@ -52,17 +52,32 @@ public class PdfUtilTest {
 	 */
 	@Test
 	public void createPdfAragon() throws Exception {
-		var resource = Resources.getResource("aludes.aragon.es/2025-09-17.json");
-		var bulletins = avalancheBulletinTestUtils.readBulletins(resource);
+		createPdfAragon("aludes.aragon.es/2025-09-17.json", "/tmp/aragon-maps", "/tmp/bulletins/");
+	}
+
+	/**
+	 * Same bulletins with special alerts, one of them with daytime dependency.
+	 */
+	@Test
+	public void createPdfAragonDaytimeDependency() throws Exception {
+		createPdfAragon("aludes.aragon.es/2025-09-17.daytime.json", "/tmp/aragon-maps-daytime", "/tmp/bulletins-daytime/");
+	}
+
+	private void createPdfAragon(String bulletinsResource, String mapsPath, String pdfDirectory) throws Exception {
+		// sorted by danger rating like for publication
+		var bulletins = avalancheBulletinTestUtils.readBulletins(Resources.getResource(bulletinsResource)).stream().sorted().toList();
 		var regionAragon = regionTestUtils.regionAragon();
-		var serverInstance = new LocalServerInstance(false, false, "/tmp/aragon-maps", null, "/tmp/bulletins/", null, null);
+		var serverInstance = new LocalServerInstance(false, false, mapsPath, null, pdfDirectory, null, null);
 		var avalancheReport = AvalancheReport.of(bulletins, regionAragon, serverInstance);
 		Path maps = avalancheReport.getMapsPathForPDF();
 		Files.createDirectories(maps);
 		for (String bw : new String[]{"", "_bw"}) {
-			createPlaceholderMap(maps.resolve("fd_ES-AR_map" + bw + ".jpg"), 1890, 948);
+			for (String daytime : new String[]{"fd", "am", "pm"}) {
+				createPlaceholderMap(maps.resolve(daytime + "_ES-AR_map" + bw + ".jpg"), 1890, 948);
+			}
 			for (AvalancheBulletin bulletin : bulletins) {
 				createPlaceholderMap(maps.resolve("ES-AR_" + bulletin.getId() + bw + ".jpg"), 354, 178);
+				createPlaceholderMap(maps.resolve("ES-AR_" + bulletin.getId() + "_PM" + bw + ".jpg"), 354, 178);
 			}
 		}
 		new PdfUtil(avalancheReport, LanguageCode.es, false).createPdf();

@@ -8,11 +8,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,6 +57,7 @@ import com.itextpdf.layout.element.ListItem;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.element.Text;
+import com.itextpdf.layout.layout.LayoutArea;
 import com.itextpdf.layout.properties.BorderCollapsePropertyValue;
 import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
@@ -144,22 +147,14 @@ public class PdfUtil {
 			document.setRenderer(new DocumentRenderer(document));
 			document.setMargins(110, 30, 60, 50);
 
-			float frontPageBottom = createPdfFrontPage(pdf);
-
-			// compact layout: bulletins flow continuously, starting on the front page below the overview map and legend
-			boolean compactLayout = avalancheReport.getRegion().isPdfCompactLayout();
-			if (compactLayout) {
-				document.add(new Div().setHeight(pdf.getDefaultPageSize().getTop() - document.getTopMargin() - frontPageBottom));
+			if (avalancheReport.getRegion().isPdfCompactLayout()) {
+				createCompactFrontPage(document);
+			} else {
+				createPdfFrontPage(pdf);
 			}
-			boolean first = true;
 			for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
-				if (!compactLayout) {
-					document.add(new AreaBreak());
-				} else if (!first) {
-					document.add(new Div().setHeight(20));
-				}
+				document.add(new AreaBreak());
 				createPdfBulletinPage(bulletin, document);
-				first = false;
 			}
 
 			return path;
@@ -302,6 +297,75 @@ public class PdfUtil {
 
 	protected static Color getColor(String hex) {
 		return WebColors.getRGBColor(hex);
+	}
+
+	/**
+	 * One card per bulletin: danger rating, map and symbols like on the bulletin page (forenoon and afternoon if
+	 * daytime dependent) and a key sentence, the special alert or else the travel advisory.
+	 */
+	private Div createBulletinOverview() throws MalformedURLException {
+		Div overview = new Div();
+		for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
+			DangerRating dangerRating = bulletin.getHighestDangerRating();
+			Cell dangerRatingCell = new Cell()
+				.add(new Paragraph(dangerRating.toString(lang.getLocale(), true))
+					.setFont(openSansBoldFont).setFontSize(12).setMultipliedLeading(1.f).setMargin(0).setMarginBottom(4)
+					.setFontColor(getDangerRatingTextColor(dangerRating, grayscale))
+					.setBackgroundColor(getDangerRatingBackgroundColor(dangerRating, grayscale)))
+				.setBorder(Border.NO_BORDER).setBorderLeft(new SolidBorder(getDangerRatingColor(dangerRating, grayscale), 4))
+				.setPaddingLeft(8).setPaddingTop(2).setPaddingBottom(2);
+			List<DaytimeDependency> daytimes = bulletin.isHasDaytimeDependency()
+				? List.of(DaytimeDependency.am, DaytimeDependency.pm)
+				: List.of(DaytimeDependency.fd);
+			for (DaytimeDependency daytimeDependency : daytimes) {
+				if (daytimeDependency != DaytimeDependency.fd) {
+					dangerRatingCell.add(new Paragraph(getDaytimeLabel(daytimeDependency))
+						.setFont(openSansBoldFont).setFontSize(7).setFontColor(greyDarkColor).setMargin(0));
+				}
+				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, bulletin)));
+				map.getAccessibilityProperties().setAlternateDescription(String.join(", ", bulletin.getPublishedRegions()));
+				map.scaleToFit(100, 100);
+				dangerRatingCell.add(new Table(new float[]{105, 140}).setBorder(Border.NO_BORDER)
+					.addCell(new Cell().add(map).setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE))
+					.addCell(new Cell().add(createSymbols(bulletin, daytimeDependency == DaytimeDependency.pm))
+						.setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE)));
+			}
+			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12).setKeepTogether(true)
+				.addCell(dangerRatingCell)
+				.addCell(new Cell().add(createKeySentence(bulletin))
+					.setBorder(Border.NO_BORDER).setPaddingLeft(10).setVerticalAlignment(VerticalAlignment.MIDDLE)));
+		}
+		return overview;
+	}
+
+	private Div createKeySentence(AvalancheBulletin bulletin) {
+		Paragraph paragraph = new Paragraph().setFontSize(9).setMultipliedLeading(1.1f).setMargin(0);
+		Optional<String> highlights = bulletin.getHighlightsIn(lang);
+		if (highlights.isPresent()) {
+			Color color = grayscale ? blackColor : redColor;
+			return new Div()
+				.add(new Paragraph(lang.getBundleString("pdf.special-alert").toUpperCase(lang.getLocale()))
+					.setFont(openSansBoldFont).setFontSize(7).setFontColor(color).setCharacterSpacing(0.5f).setMargin(0))
+				.add(paragraph.add(replaceLinebreaks(highlights.get())).setFont(openSansBoldFont).setFontColor(color));
+		}
+		Optional<String> travelAdvisoryHighlights = bulletin.getTravelAdvisoryHighlightsIn(lang);
+		Optional<String> travelAdvisoryComment = bulletin.getTravelAdvisoryCommentIn(lang);
+		if (travelAdvisoryHighlights.isEmpty() && travelAdvisoryComment.isEmpty()) {
+			return new Div();
+		}
+		// same title as on the bulletin page
+		String title = travelAdvisoryHighlights.map(this::replaceLinebreaks)
+			.orElseGet(() -> lang.getCaamlBundleString("travelAdvisory.label"));
+		Div div = new Div().add(new Paragraph(title).setFont(openSansBoldFont).setFontSize(9).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMargin(0));
+		travelAdvisoryComment.ifPresent(text -> div.add(paragraph.setMarginTop(3)
+			.add(Texts.lines(text).stream().map(line -> "• " + line).collect(Collectors.joining("\n")))
+			.setFont(openSansRegularFont).setFontColor(blackColor)));
+		return div;
+	}
+
+	private String getDaytimeLabel(DaytimeDependency daytimeDependency) {
+		return lang.getCaamlBundleString(daytimeDependency == DaytimeDependency.pm ? "validTimePeriod.later" : "validTimePeriod.earlier");
 	}
 
 	private void createPdfBulletinPage(AvalancheBulletin avalancheBulletin, Document document) throws IOException {
@@ -1148,9 +1212,45 @@ public class PdfUtil {
 	}
 
 	/**
-	 * @return the y coordinate below the lowest content (the legend) of the front page
+	 * Front page of the compact layout, laid out top-down: general headline, overview map(s) (forenoon and afternoon
+	 * side by side), legend and an overview of all bulletins.
 	 */
-	private float createPdfFrontPage(PdfDocument pdf) throws MalformedURLException {
+	private void createCompactFrontPage(Document document) throws MalformedURLException {
+		avalancheReport.getGeneralHeadline(lang).ifPresent(text -> document.add(new Paragraph(text)
+			.setFont(openSansBoldFont).setFontSize(14).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMarginTop(0).setMarginBottom(10)));
+
+		if (avalancheReport.hasDaytimeDependency()) {
+			Table maps = new Table(2).useAllAvailableWidth().setBorder(Border.NO_BORDER);
+			for (DaytimeDependency daytimeDependency : List.of(DaytimeDependency.am, DaytimeDependency.pm)) {
+				String label = getDaytimeLabel(daytimeDependency);
+				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency))).setAutoScaleWidth(true);
+				map.getAccessibilityProperties().setAlternateDescription(lang.getCaamlBundleString("forecast.label") + " " + label);
+				maps.addCell(new Cell().setBorder(Border.NO_BORDER).setPadding(0)
+					.setPaddingLeft(daytimeDependency == DaytimeDependency.am ? 0 : 5)
+					.setPaddingRight(daytimeDependency == DaytimeDependency.am ? 5 : 0)
+					.add(new Paragraph(label).setFont(openSansBoldFont).setFontSize(12).setFontColor(blackColor).setMargin(0).setMarginBottom(3))
+					.add(map));
+			}
+			document.add(maps);
+		} else {
+			Image map = new Image(ImageDataFactory.create(getMapImage(DaytimeDependency.fd))).setAutoScaleWidth(true);
+			map.getAccessibilityProperties().setAlternateDescription(lang.getCaamlBundleString("forecast.label"));
+			document.add(map);
+		}
+
+		// the legend is drawn on the canvas, reserve its space in the document flow
+		LayoutArea area = document.getRenderer().getCurrentArea();
+		PdfPage page = document.getPdfDocument().getPage(area.getPageNumber());
+		PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamAfter(), page.getResources(), document.getPdfDocument());
+		drawLegend(pdfCanvas, page.getPageSize(), (int) area.getBBox().getTop() - 25);
+		pdfCanvas.release();
+		document.add(new Div().setHeight(70));
+
+		document.add(createBulletinOverview());
+	}
+
+	private void createPdfFrontPage(PdfDocument pdf) throws MalformedURLException {
 		PdfPage page = pdf.addNewPage();
 		Rectangle pageSize = page.getPageSize();
 		PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamBefore(), page.getResources(), pdf);
@@ -1219,9 +1319,13 @@ public class PdfUtil {
 			canvas.add(overviewMapImg);
 		}
 
-		int legendY = mapY - 40;
+		drawLegend(pdfCanvas, pageSize, mapY - 40);
 
-		// add legend
+		canvas.close();
+		pdfCanvas.release();
+	}
+
+	private void drawLegend(PdfCanvas pdfCanvas, Rectangle pageSize, int legendY) {
 		int legendEntryWidth = 50;
 		int legendEntryHeight = 8;
 
@@ -1333,10 +1437,6 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, fontSize)
 				.moveText(pageSize.getWidth() / 2f + 2 * legendEntryWidth - width, y).setColor(blackColor, true)
 				.showText(DangerRating.very_high.toString(lang.getLocale(), false)).endText();
-
-		canvas.close();
-		pdfCanvas.release();
-		return y - 20;
 	}
 
 	protected String getMapImage(DaytimeDependency daytimeDependency, AvalancheBulletin avalancheBulletin) throws MalformedURLException {

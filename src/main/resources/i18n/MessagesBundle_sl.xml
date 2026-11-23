@@ -19,6 +19,7 @@
   <entry key="email.media.text">Lep pozdrav, {0}</entry>
   <entry key="email.media.link.mp3">MP3 datoteka</entry>
   <entry key="pdf.page-number">Stran {0}</entry>
+  <entry key="pdf.special-alert">Posebno opozorilo</entry>
   <entry key="published">Objavljeno </entry>
   <entry key="updated">Posodobljeno </entry>
   <entry key="speech.bulletin.update">Posodobitev plazovne napovedi za {validityDate}.</entry>

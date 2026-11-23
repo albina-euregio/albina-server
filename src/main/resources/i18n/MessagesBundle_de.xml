@@ -19,6 +19,7 @@
   <entry key="email.media.text">Schöne Grüße, {0}</entry>
   <entry key="email.media.link.mp3">MP3 Datei</entry>
   <entry key="pdf.page-number">Seite {0}</entry>
+  <entry key="pdf.special-alert">Besondere Warnung</entry>
   <entry key="published">Veröffentlicht am </entry>
   <entry key="updated">Aktualisiert am </entry>
   <entry key="speech.bulletin.update">Update der Lawinenvorhersage für {validityDate}.</entry>

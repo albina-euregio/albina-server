@@ -19,6 +19,7 @@
   <entry key="email.media.text">Saludos, {0}</entry>
   <entry key="email.media.link.mp3">Fichero MP3</entry>
   <entry key="pdf.page-number">Página {0}</entry>
+  <entry key="pdf.special-alert">Alerta especial</entry>
   <entry key="published">Publicado </entry>
   <entry key="updated">Actualización en </entry>
   <entry key="speech.bulletin.update">Actualización del boletín de aludes para {validityDate}.</entry>
