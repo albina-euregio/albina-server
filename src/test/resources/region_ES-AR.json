@@ -4,7 +4,13 @@
 	"subRegions": [],
 	"superRegions": [],
 	"neighborRegions": [],
-	"languageConfigurations": [],
+	"languageConfigurations": [
+		{
+			"lang": "es",
+			"websiteName": "aludes.aragon.es",
+			"url": "https://aludes.aragon.es"
+		}
+	],
 	"enabledLanguages": [
 		"ca",
 		"es",
@@ -74,8 +80,8 @@
 	"imageColorbarColorPath": "logo/color/colorbar.gif",
 	"imageColorbarBwPath": "logo/grey/colorbar.gif",
 	"defaultLang": "es",
-	"logoPath": "logo/color/avalanche_report.png",
-	"logoBwPath": "logo/grey/avalanche_report.png",
+	"logoPath": "logo/color/aragon_112.png",
+	"logoBwPath": "logo/grey/aragon_112.png",
 	"coatOfArms": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Escudo_d%27Arag%C3%B3n.svg",
 	"staticUrl": "https://static.avalanche.report",
 	"serverImagesUrl": "https://dev.avalanche.report/api/images/",

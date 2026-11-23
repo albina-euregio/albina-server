@@ -29,6 +29,7 @@ import com.itextpdf.kernel.colors.WebColors;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.Rectangle;
+import com.itextpdf.kernel.pdf.PdfArray;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfDocumentInfo;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -36,6 +37,8 @@ import com.itextpdf.kernel.pdf.PdfString;
 import com.itextpdf.kernel.pdf.PdfViewerPreferences;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.WriterProperties;
+import com.itextpdf.kernel.pdf.action.PdfAction;
+import com.itextpdf.kernel.pdf.annot.PdfLinkAnnotation;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEvent;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEventHandler;
@@ -176,6 +179,14 @@ public class PdfUtil {
 		String headline = region.getWebsiteName(lang);
 		pdfCanvas.beginText().setFontAndSize(openSansLightFont, 14).moveText(20, pageSize.getTop() - 40)
 			.setColor(greyDarkColor, true).showText(headline).endText();
+		String websiteUrl = region.getWebsiteUrl(lang);
+		if (!websiteUrl.isEmpty()) {
+			float headlineWidth = openSansLightFont.getWidth(headline, 14);
+			Rectangle headlineRectangle = new Rectangle(20, pageSize.getTop() - 44, headlineWidth, 18);
+			page.addAnnotation(new PdfLinkAnnotation(headlineRectangle)
+				.setAction(PdfAction.createURI(websiteUrl))
+				.setBorder(new PdfArray(new float[]{0, 0, 0})));
+		}
 		String date = avalancheReport.getDate(lang);
 		if (BulletinStatus.isDraftOrUpdated(avalancheReport.getStatus())) {
 			String preview = lang.getBundleString("preview");
@@ -205,12 +216,11 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, 8).moveText(20, 20).setColor(blue, true)
 			.showText(copyright).endText();
 
-		String urlString = region.getWebsiteUrl(lang);
 		Rectangle buttonRectangle = new Rectangle(pageSize.getWidth() - 150, 12, 130, 24);
 		pdfCanvas.rectangle(buttonRectangle).setColor(blue, true).fill();
 		pdfCanvas.beginText().setFontAndSize(openSansBoldFont, 8)
 			.moveText(buttonRectangle.getLeft() + 15, buttonRectangle.getBottom() + 9)
-			.setColor(whiteColor, true).showText(urlString).endText();
+			.setColor(whiteColor, true).showText(websiteUrl).endText();
 
 		// Draw lines
 		pdfCanvas.setLineWidth(1).setStrokeColor(blue).moveTo(0, pageSize.getHeight() - 90)
