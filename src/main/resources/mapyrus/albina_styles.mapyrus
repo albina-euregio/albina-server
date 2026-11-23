@@ -194,6 +194,7 @@ endif
 
 # Logo Size
 let logo_size = 52
+let logo_max_height = 22.5
 
 # Copyright variables
 let copyright_txt = "(CC)BY avalanche.report"

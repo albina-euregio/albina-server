@@ -234,6 +234,14 @@ public class MapUtilTest {
 	}
 
 	@Test
+	public void testMapyrusMapsAragon() throws Exception {
+		URL resource = Resources.getResource("aludes.aragon.es/2025-09-17.json");
+		List<AvalancheBulletin> bulletins = avalancheBulletinTestUtils.readBulletins(resource);
+		AvalancheReport avalancheReport = AvalancheReport.of(bulletins, regionAragon, serverInstance);
+		MapUtil.createMapyrusMaps(avalancheReport);
+	}
+
+	@Test
 	public void testMapyrusMapsAranVeryHigh() throws Exception {
 		URL resource = Resources.getResource("lauegi.report-2021-12-10/2021-12-10.json");
 		List<AvalancheBulletin> bulletins = avalancheBulletinTestUtils.readBulletins(resource);

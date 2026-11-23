@@ -858,15 +858,18 @@ begin place_logo
 	worlds px1, py1, px2, py2
 	clearpath
 
+	local logo_width
+	let logo_width = min(logo_size, logo_max_height * logo_aspect_ratio)
+
 	if logo_position eq "topleft" then
-		move mx1 + (logo_size / 2) + 2, my2 - (logo_size / logo_aspect_ratio / 2) - 2
+		move mx1 + (logo_width / 2) + 2, my2 - (logo_width / logo_aspect_ratio / 2) - 2
 	elif logo_position eq "topright" then
-		move mx2 - (logo_size / 2) - 2, my2 - (logo_size / logo_aspect_ratio / 2) - 2
+		move mx2 - (logo_width / 2) - 2, my2 - (logo_width / logo_aspect_ratio / 2) - 2
 	elif logo_position eq "bottomleft" then
-		move mx1 + (logo_size / 2) + 2, my1 + (logo_size / logo_aspect_ratio / 2) + 6
+		move mx1 + (logo_width / 2) + 2, my1 + (logo_width / logo_aspect_ratio / 2) + 6
 	elif logo_position eq "bottomright" then
-		move mx2 - (logo_size / 2) - 2, my1 + (logo_size / logo_aspect_ratio / 2) + 6
+		move mx2 - (logo_width / 2) - 2, my1 + (logo_width / logo_aspect_ratio / 2) + 6
 	endif
-	icon logo_file, logo_size
+	icon logo_file, logo_width
 
 end

@@ -74,7 +74,7 @@
 	"geoDataDirectory": "geodata.Aragon/",
 	"mapLogoColorPath": "",
 	"mapLogoBwPath": "",
-	"mapLogoPosition": "bottomright",
+	"mapLogoPosition": "topright",
 	"mapCenterLat": 41.404,
 	"mapCenterLng": -0.701,
 	"imageColorbarColorPath": "logo/color/colorbar.gif",
