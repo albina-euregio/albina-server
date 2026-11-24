@@ -1234,7 +1234,8 @@ public class PdfUtil {
 			}
 			document.add(maps);
 		} else {
-			Image map = new Image(ImageDataFactory.create(getMapImage(DaytimeDependency.fd))).setAutoScaleWidth(true);
+			Image map = new Image(ImageDataFactory.create(getMapImage(DaytimeDependency.fd)))
+				.setWidth(UnitValue.createPercentValue(75)).setHorizontalAlignment(HorizontalAlignment.CENTER);
 			map.getAccessibilityProperties().setAlternateDescription(lang.getCaamlBundleString("forecast.label"));
 			document.add(map);
 		}
