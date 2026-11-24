@@ -60,7 +60,7 @@
 		"serverImagesUrl": "https://dev.avalanche.report/api/images/",
 		"dangerLevelElevationDependency": true
 	},
-	"pdfColor": "00ACFB",
+	"pdfColor": "00607A",
 	"emailColor": "1AABFF",
 	"pdfMapYAmPm": 265,
 	"pdfMapYFd": 470,
@@ -77,7 +77,7 @@
 	"mapLogoPosition": "topright",
 	"mapCenterLat": 41.404,
 	"mapCenterLng": -0.701,
-	"imageColorbarColorPath": "logo/color/colorbar.gif",
+	"imageColorbarColorPath": "logo/color/colorbar.Aragon.gif",
 	"imageColorbarBwPath": "logo/grey/colorbar.gif",
 	"defaultLang": "es",
 	"logoPath": "logo/color/aragon_112.png",
