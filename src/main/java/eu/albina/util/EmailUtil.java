@@ -7,9 +7,12 @@ import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.google.common.io.Resources;
@@ -259,6 +262,136 @@ public record EmailUtil(AvalancheReport avalancheReport, AvalancheBulletins bull
 		appendFooter(pw, region, lang);
 		pw.flush();
 		return out.toString();
+	}
+
+	/** The widest an image in a mail gets, matching the map of the bulletin mail. */
+	static final int MAX_IMAGE_WIDTH = 600;
+
+	/** The width of an image in a gallery, which is laid out with {@value #GALLERY_COLUMNS} images per row. */
+	static final int GALLERY_IMAGE_WIDTH = 290;
+
+	private static final int GALLERY_COLUMNS = 2;
+
+	private static final String RESPONSIVE_IMAGE_STYLE = "max-width:100%;height:auto;";
+
+	private static final Pattern IMG_TAG = Pattern.compile("<img\\b[^>]*>", Pattern.CASE_INSENSITIVE);
+	private static final Pattern IMG_WIDTH = Pattern.compile("\\swidth\\s*=\\s*[\"']?(\\d+)[\"']?", Pattern.CASE_INSENSITIVE);
+	private static final Pattern IMG_DROPPED = Pattern.compile("\\s(?:height|sizes|srcset)\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s>]+)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern STYLE = Pattern.compile("\\sstyle\\s*=\\s*(\"[^\"]*\"|'[^']*')", Pattern.CASE_INSENSITIVE);
+	private static final Pattern WRAPPER_WIDTH = Pattern.compile("(<(?:div|figure)\\b[^>]*\\sstyle\\s*=\\s*[\"'][^\"']*?)(?<![-\\w])width\\s*:\\s*(\\d+)px", Pattern.CASE_INSENSITIVE);
+	private static final Pattern GALLERY_START = Pattern.compile("<figure\\b[^>]*\\sclass\\s*=\\s*[\"'][^\"']*\\bwp-block-gallery\\b[^>]*>", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FIGURE_TAG = Pattern.compile("<(/?)figure\\b[^>]*>", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FIGCAPTION = Pattern.compile("<figcaption\\b[^>]*>(.*?)</figcaption>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+	/**
+	 * Makes the images of external HTML, such as a WordPress blog post, fit the width of the mail client.
+	 * Mail clients ignore {@code srcset} and stylesheets, so each image gets an inline {@code max-width},
+	 * and a {@code width} attribute of at most {@value #MAX_IMAGE_WIDTH} for Outlook, which ignores {@code max-width}.
+	 * WordPress galleries, laid out by the stylesheet of the blog, become tables with {@value #GALLERY_COLUMNS} images per row.
+	 */
+	public static String makeImagesResponsive(String html) {
+		if (html == null || html.isEmpty()) {
+			return html;
+		}
+		html = galleriesToTables(html);
+		html = WRAPPER_WIDTH.matcher(html).replaceAll("$1max-width:$2px;width:100%");
+		return IMG_TAG.matcher(html).replaceAll(match -> Matcher.quoteReplacement(makeImageResponsive(match.group(), MAX_IMAGE_WIDTH)));
+	}
+
+	/**
+	 * Replaces each {@code <figure class="wp-block-gallery">} with a table, as mail clients cannot lay out the nested
+	 * {@code <figure>} of each image side by side. A gallery that is not closed is left as it is.
+	 */
+	private static String galleriesToTables(String html) {
+		StringBuilder result = new StringBuilder();
+		Matcher gallery = GALLERY_START.matcher(html);
+		int position = 0;
+		while (gallery.find(position)) {
+			List<String> items = new ArrayList<>();
+			StringBuilder outsideItems = new StringBuilder();
+			Matcher figure = FIGURE_TAG.matcher(html);
+			figure.region(gallery.end(), html.length());
+			int depth = 1;
+			int segmentStart = gallery.end();
+			int end = -1;
+			while (figure.find()) {
+				boolean closing = !figure.group(1).isEmpty();
+				if (!closing) {
+					if (depth == 1) {
+						outsideItems.append(html, segmentStart, figure.start());
+						segmentStart = figure.end();
+					}
+					depth++;
+				} else if (--depth == 1) {
+					items.add(html.substring(segmentStart, figure.start()));
+					segmentStart = figure.end();
+				} else if (depth == 0) {
+					outsideItems.append(html, segmentStart, figure.start());
+					end = figure.end();
+					break;
+				}
+			}
+			if (end < 0) {
+				break;
+			}
+			result.append(html, position, gallery.start());
+			result.append(galleryTable(items, outsideItems.toString()));
+			position = end;
+		}
+		return result.append(html, position, html.length()).toString();
+	}
+
+	private static String galleryTable(List<String> items, String outsideItems) {
+		StringBuilder table = new StringBuilder(TABLE + " width=\"100%\" style=\"width: 100%; margin-bottom: 10px;\">");
+		for (int i = 0; i < items.size(); i += GALLERY_COLUMNS) {
+			table.append("<tr>");
+			for (int column = 0; column < GALLERY_COLUMNS; column++) {
+				table.append("<td width=\"50%\" valign=\"top\" style=\"width: 50%; padding: 5px; vertical-align: top;\">");
+				if (i + column < items.size()) {
+					String item = IMG_TAG.matcher(items.get(i + column)).replaceAll(match ->
+						Matcher.quoteReplacement(makeImageResponsive(match.group(), GALLERY_IMAGE_WIDTH)));
+					table.append(FIGCAPTION.matcher(item).replaceAll("<p class=\"small\" style=\"font-size: 12px; margin: 5px 0 0;\">$1</p>"));
+				} else {
+					table.append("&nbsp;");
+				}
+				table.append("</td>");
+			}
+			table.append("</tr>");
+		}
+		Matcher caption = FIGCAPTION.matcher(outsideItems);
+		if (caption.find()) {
+			table.append("<tr><td colspan=\"").append(GALLERY_COLUMNS).append("\" style=\"padding: 5px;\">")
+				.append("<p class=\"small\" style=\"font-size: 12px; margin: 0;\">").append(caption.group(1)).append("</p>")
+				.append("</td></tr>");
+		}
+		return table.append("</table>").toString();
+	}
+
+	private static String makeImageResponsive(String img, int maxWidth) {
+		boolean selfClosing = img.endsWith("/>");
+		String tag = img.substring(0, img.length() - (selfClosing ? 2 : 1));
+		tag = IMG_DROPPED.matcher(tag).replaceAll("").stripTrailing();
+
+		Matcher width = IMG_WIDTH.matcher(tag);
+		int naturalWidth = width.find() ? Integer.parseInt(width.group(1)) : maxWidth;
+		tag = width.replaceAll("");
+		tag += " width=\"" + Math.min(naturalWidth, maxWidth) + "\"";
+
+		Matcher style = STYLE.matcher(tag);
+		if (style.find()) {
+			String value = style.group(1);
+			String css = value.substring(1, value.length() - 1).strip();
+			if (!css.contains(RESPONSIVE_IMAGE_STYLE)) {
+				if (!css.isEmpty() && !css.endsWith(";")) {
+					css += ";";
+				}
+				css += RESPONSIVE_IMAGE_STYLE;
+			}
+			tag = style.replaceFirst(Matcher.quoteReplacement(" style=\"" + css.replace("\"", "'") + "\""));
+		} else {
+			tag += " style=\"" + RESPONSIVE_IMAGE_STYLE + "\"";
+		}
+		return tag + (selfClosing ? " />" : ">");
 	}
 
 	private static void appendFooter(PrintWriter pw, Region region, LanguageCode lang) {
