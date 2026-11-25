@@ -379,8 +379,8 @@ public class PdfUtil {
 		float regionMapSize = 100;
 
 		float[] columnWidths = { 1 };
-		Table headTable = new Table(columnWidths).setBorder(null);
-		headTable.setWidth(UnitValue.createPercentValue(100));
+		Table table = new Table(columnWidths).setBorder(null);
+		table.setWidth(UnitValue.createPercentValue(100));
 		Cell cell;
 
 		Paragraph dangerRatingHeadline = new Paragraph(
@@ -395,7 +395,7 @@ public class PdfUtil {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setBorderLeft(
 				new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-		headTable.addCell(cell);
+		table.addCell(cell);
 
 		// travel advisory, the special alert takes the place of its headline
 		Optional<String> highlights = avalancheBulletin.getHighlightsIn(lang);
@@ -415,7 +415,7 @@ public class PdfUtil {
 			c.setBorder(Border.NO_BORDER);
 			c.setBorderLeft(new SolidBorder(blue, 4));
 			c.setBackgroundColor(greyVeryVeryLight);
-			headTable.addCell(c);
+			table.addCell(c);
 
 			travelAdvisoryComment.ifPresent(text -> {
 				com.itextpdf.layout.element.List list = new com.itextpdf.layout.element.List()
@@ -432,7 +432,7 @@ public class PdfUtil {
 				commentCell.setBorder(Border.NO_BORDER);
 				commentCell.setBorderLeft(new SolidBorder(blue, 4));
 				commentCell.setBackgroundColor(greyVeryVeryLight);
-				headTable.addCell(commentCell);
+				table.addCell(commentCell);
 			});
 		} else {
 			highlights.ifPresent(text -> {
@@ -446,7 +446,7 @@ public class PdfUtil {
 				c.setBorder(Border.NO_BORDER);
 				c.setBorderLeft(
 					new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-				headTable.addCell(c);
+				table.addCell(c);
 			});
 		}
 
@@ -482,7 +482,7 @@ public class PdfUtil {
 			cell.setBorder(Border.NO_BORDER);
 			cell.setBorderLeft(
 					new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-			headTable.addCell(cell);
+			table.addCell(cell);
 
 			secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
 			Paragraph pm = new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
@@ -535,12 +535,7 @@ public class PdfUtil {
 		if (avalancheBulletin.isHasDaytimeDependency()) {
 			cell.setBorderTop(new SolidBorder(blackColor, 0.5f));
 		}
-		headTable.addCell(cell);
-
-		// keep danger rating, highlights and map together on one page
-		headTable.setKeepTogether(true);
-		Table table = new Table(columnWidths).setBorder(null);
-		table.setWidth(UnitValue.createPercentValue(100));
+		table.addCell(cell);
 
 		// avalanche problems
 		boolean hasAvalancheProblems = hasAvalancheProblems(avalancheBulletin.getForenoon())
@@ -737,7 +732,6 @@ public class PdfUtil {
 			table.addCell(c);
 		}
 
-		document.add(headTable);
 		document.add(table).setLeftMargin(50);
 	}
 
