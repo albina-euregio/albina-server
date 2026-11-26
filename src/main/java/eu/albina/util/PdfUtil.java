@@ -470,80 +470,24 @@ public class PdfUtil {
 			});
 		}
 
-		float[] secondColumnWidths;
 		if (avalancheBulletin.isHasDaytimeDependency()) {
-			secondColumnWidths = new float[]{1, 1};
-			Table secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			Paragraph am = new Paragraph(lang.getCaamlBundleString("validTimePeriod.earlier"))
-				.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
-			cell = new Cell(2, 1).add(am);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			secondTable.addHeaderCell(cell);
-			ImageData regionAMImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.am, avalancheBulletin));
-			Image regionAMImg = new Image(regionAMImageDate);
-			regionAMImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionAMImg.scaleToFit(regionMapSize, regionMapSize);
-			regionAMImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionAMImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, false));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 10);
-			cell.add(secondTable);
-			cell.setVerticalAlignment(VerticalAlignment.TOP);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			cell.setPaddingLeft(paddingLeft);
-			cell.setPaddingRight(5);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setBorderLeft(
-					new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-			table.addCell(cell);
-
-			secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			Paragraph pm = new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
-				.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
-			cell = new Cell(2, 1).add(pm);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			secondTable.addHeaderCell(cell);
-			ImageData regionPMImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.pm, avalancheBulletin));
-			Image regionPMImg = new Image(regionPMImageDate);
-			regionPMImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionPMImg.scaleToFit(regionMapSize, regionMapSize);
-			regionPMImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionPMImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, true));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1);
-			cell.add(secondTable);
+			Table daytimeTable = new Table(UnitValue.createPercentArray(new float[]{1, 1})).useAllAvailableWidth()
+				.setBorder(Border.NO_BORDER);
+			for (DaytimeDependency daytimeDependency : List.of(DaytimeDependency.am, DaytimeDependency.pm)) {
+				Cell daytimeCell = new Cell(1, 1).setBorder(Border.NO_BORDER).setPadding(0)
+					.add(new Paragraph(getDaytimeLabel(daytimeDependency))
+						.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor))
+					.add(createMapAndSymbols(avalancheBulletin, daytimeDependency, regionMapSize));
+				if (daytimeDependency == DaytimeDependency.am) {
+					daytimeCell.setPaddingRight(5);
+				} else {
+					daytimeCell.setPaddingLeft(5);
+				}
+				daytimeTable.addCell(daytimeCell);
+			}
+			cell = new Cell(1, 1).add(daytimeTable);
 		} else {
-			secondColumnWidths = new float[]{1, 1};
-			Table secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			ImageData regionImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.fd, avalancheBulletin));
-			Image regionImg = new Image(regionImageDate);
-			regionImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionImg.scaleToFit(regionMapSize, regionMapSize);
-			regionImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, false));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1);
-			cell.add(secondTable);
+			cell = new Cell(1, 1).add(createMapAndSymbols(avalancheBulletin, DaytimeDependency.fd, regionMapSize));
 		}
 		cell.setVerticalAlignment(VerticalAlignment.TOP);
 		cell.setTextAlignment(TextAlignment.LEFT);
@@ -552,9 +496,6 @@ public class PdfUtil {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setBorderLeft(
 				new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-		if (avalancheBulletin.isHasDaytimeDependency()) {
-			cell.setBorderTop(new SolidBorder(blackColor, 0.5f));
-		}
 		table.addCell(cell);
 
 		// avalanche problems
@@ -753,6 +694,17 @@ public class PdfUtil {
 		}
 
 		document.add(table).setLeftMargin(50);
+	}
+
+	private Table createMapAndSymbols(AvalancheBulletin avalancheBulletin, DaytimeDependency daytimeDependency, float regionMapSize) throws MalformedURLException {
+		Image regionImg = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, avalancheBulletin)));
+		regionImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
+		regionImg.scaleToFit(regionMapSize, regionMapSize);
+		regionImg.setMarginRight(10);
+		return new Table(new float[]{1, 1}).setBorder(Border.NO_BORDER)
+			.addCell(new Cell(1, 1).add(regionImg).setBorder(Border.NO_BORDER).setVerticalAlignment(VerticalAlignment.MIDDLE))
+			.addCell(new Cell(1, 1).add(createSymbols(avalancheBulletin, daytimeDependency == DaytimeDependency.pm))
+				.setBorder(Border.NO_BORDER));
 	}
 
 	private Table createSymbols(AvalancheBulletin avalancheBulletin, boolean isAfternoon) {
