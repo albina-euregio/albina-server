@@ -115,11 +115,13 @@ public class PdfUtil {
 	protected final AvalancheReport avalancheReport;
 	private final LanguageCode lang;
 	private final boolean grayscale;
+	private final boolean compact;
 
 	public PdfUtil(AvalancheReport avalancheReport, LanguageCode lang, boolean grayscale) {
 		this.avalancheReport = avalancheReport;
 		this.lang = lang;
 		this.grayscale = grayscale;
+		this.compact = avalancheReport.getRegion().isPdfCompactLayout();
 	}
 
 	public Path createPdf() throws IOException {
@@ -149,13 +151,12 @@ public class PdfUtil {
 			document.setRenderer(new DocumentRenderer(document));
 			document.setMargins(110, 30, 60, 50);
 
-			if (avalancheReport.getRegion().isPdfCompactLayout()) {
+			if (compact) {
 				createCompactFrontPage(document);
 			} else {
 				createPdfFrontPage(pdf);
 			}
 			// the compact layout continues on the same page, a thick rule marks the start of each bulletin
-			boolean compact = avalancheReport.getRegion().isPdfCompactLayout();
 			boolean first = true;
 			for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
 				if (first || !compact) {
@@ -220,7 +221,6 @@ public class PdfUtil {
 			.showText(copyright).endText();
 
 		// the compact layout has the link on the left and the footer logo on the right
-		boolean compact = region.isPdfCompactLayout();
 		Rectangle buttonRectangle = new Rectangle(compact ? 20 : pageSize.getWidth() - 150, 12, 130, 24);
 		pdfCanvas.rectangle(buttonRectangle).setColor(blue, true).fill();
 		pdfCanvas.beginText().setFontAndSize(openSansBoldFont, 8)
@@ -334,13 +334,7 @@ public class PdfUtil {
 					dangerRatingCell.add(new Paragraph(getDaytimeLabel(daytimeDependency))
 						.setFont(openSansBoldFont).setFontSize(7).setFontColor(greyDarkColor).setMargin(0));
 				}
-				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, bulletin)));
-				map.getAccessibilityProperties().setAlternateDescription(String.join(", ", bulletin.getPublishedRegions()));
-				map.scaleToFit(100, 100);
-				dangerRatingCell.add(new Table(new float[]{105, 140}).setBorder(Border.NO_BORDER)
-					.addCell(new Cell().add(map).setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE))
-					.addCell(new Cell().add(createSymbols(bulletin, daytimeDependency == DaytimeDependency.pm))
-						.setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE)));
+				dangerRatingCell.add(createMapAndSymbols(bulletin, daytimeDependency, 100));
 			}
 			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12).setKeepTogether(true)
 				.addCell(dangerRatingCell)
@@ -359,7 +353,6 @@ public class PdfUtil {
 					.setCharacterSpacing(0.5f).setMargin(0))
 				.add(createSpecialAlert(highlights.get()).setMargin(0));
 		}
-		Paragraph paragraph = new Paragraph().setFontSize(9).setMultipliedLeading(1.1f).setMargin(0);
 		Optional<String> travelAdvisoryHighlights = bulletin.getTravelAdvisoryHighlightsIn(lang);
 		Optional<String> travelAdvisoryComment = bulletin.getTravelAdvisoryCommentIn(lang);
 		if (travelAdvisoryHighlights.isEmpty() && travelAdvisoryComment.isEmpty()) {
@@ -370,9 +363,10 @@ public class PdfUtil {
 			.orElseGet(() -> lang.getCaamlBundleString("travelAdvisory.label"));
 		Div div = new Div().add(new Paragraph(title).setFont(openSansBoldFont).setFontSize(9).setFontColor(blackColor)
 			.setMultipliedLeading(1.1f).setMargin(0));
-		travelAdvisoryComment.ifPresent(text -> div.add(paragraph.setMarginTop(3)
-			.add(Texts.lines(text).stream().map(line -> "• " + line).collect(Collectors.joining("\n")))
-			.setFont(openSansRegularFont).setFontColor(blackColor)));
+		travelAdvisoryComment.ifPresent(text -> div.add(new Paragraph(
+			Texts.lines(text).stream().map(line -> "• " + line).collect(Collectors.joining("\n")))
+			.setFont(openSansRegularFont).setFontSize(9).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMargin(0).setMarginTop(3)));
 		return div;
 	}
 
@@ -391,7 +385,6 @@ public class PdfUtil {
 		final Color greyVeryVeryLight = grayscale ? greyVeryVeryLightColorBw : greyVeryVeryLightColor;
 
 		// the compact layout uses the type scale of the overview on the first page
-		boolean compact = avalancheReport.getRegion().isPdfCompactLayout();
 		float fontSizeDangerRating = compact ? 12 : 14;
 		float fontSizeHeadline = compact ? 12 : 14;
 		float fontSizeHighlights = compact ? 11 : 14;
@@ -1227,13 +1220,15 @@ public class PdfUtil {
 			document.add(map);
 		}
 
-		// the legend is drawn on the canvas, reserve its space in the document flow
+		// the legend is drawn on the canvas, reserve its space and a margin above and below in the document flow
+		int legendMargin = 25;
 		LayoutArea area = document.getRenderer().getCurrentArea();
+		float top = area.getBBox().getTop();
 		PdfPage page = document.getPdfDocument().getPage(area.getPageNumber());
 		PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamAfter(), page.getResources(), document.getPdfDocument());
-		drawLegend(pdfCanvas, page.getPageSize(), (int) area.getBBox().getTop() - 25);
+		float legendBottom = drawLegend(pdfCanvas, page.getPageSize(), (int) top - legendMargin);
 		pdfCanvas.release();
-		document.add(new Div().setHeight(70));
+		document.add(new Div().setHeight(top - legendBottom + legendMargin));
 
 		document.add(createBulletinOverview());
 	}
@@ -1313,7 +1308,10 @@ public class PdfUtil {
 		pdfCanvas.release();
 	}
 
-	private void drawLegend(PdfCanvas pdfCanvas, Rectangle pageSize, int legendY) {
+	/**
+	 * @return the baseline of the legend's lowest text line
+	 */
+	private int drawLegend(PdfCanvas pdfCanvas, Rectangle pageSize, int legendY) {
 		int legendEntryWidth = 50;
 		int legendEntryHeight = 8;
 
@@ -1425,6 +1423,7 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, fontSize)
 				.moveText(pageSize.getWidth() / 2f + 2 * legendEntryWidth - width, y).setColor(blackColor, true)
 				.showText(DangerRating.very_high.toString(lang.getLocale(), false)).endText();
+		return y;
 	}
 
 	protected String getMapImage(DaytimeDependency daytimeDependency, AvalancheBulletin avalancheBulletin) throws MalformedURLException {
