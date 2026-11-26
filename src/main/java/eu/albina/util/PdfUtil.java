@@ -340,15 +340,15 @@ public class PdfUtil {
 	}
 
 	private Div createKeySentence(AvalancheBulletin bulletin) {
-		Paragraph paragraph = new Paragraph().setFontSize(9).setMultipliedLeading(1.1f).setMargin(0);
 		Optional<String> highlights = bulletin.getHighlightsIn(lang);
 		if (highlights.isPresent()) {
-			Color color = grayscale ? blackColor : redColor;
 			return new Div()
 				.add(new Paragraph(lang.getBundleString("pdf.special-alert").toUpperCase(lang.getLocale()))
-					.setFont(openSansBoldFont).setFontSize(7).setFontColor(color).setCharacterSpacing(0.5f).setMargin(0))
-				.add(paragraph.add(replaceLinebreaks(highlights.get())).setFont(openSansBoldFont).setFontColor(color));
+					.setFont(openSansBoldFont).setFontSize(7).setFontColor(grayscale ? blackColor : redColor)
+					.setCharacterSpacing(0.5f).setMargin(0))
+				.add(createSpecialAlert(highlights.get()).setMargin(0));
 		}
+		Paragraph paragraph = new Paragraph().setFontSize(9).setMultipliedLeading(1.1f).setMargin(0);
 		Optional<String> travelAdvisoryHighlights = bulletin.getTravelAdvisoryHighlightsIn(lang);
 		Optional<String> travelAdvisoryComment = bulletin.getTravelAdvisoryCommentIn(lang);
 		if (travelAdvisoryHighlights.isEmpty() && travelAdvisoryComment.isEmpty()) {
@@ -365,6 +365,11 @@ public class PdfUtil {
 		return div;
 	}
 
+	private Paragraph createSpecialAlert(String text) {
+		return new Paragraph(replaceLinebreaks(text)).setFont(openSansBoldFont).setFontSize(9)
+			.setFontColor(grayscale ? blackColor : redColor).setMultipliedLeading(1.1f);
+	}
+
 	private String getDaytimeLabel(DaytimeDependency daytimeDependency) {
 		return lang.getCaamlBundleString(daytimeDependency == DaytimeDependency.pm ? "validTimePeriod.later" : "validTimePeriod.earlier");
 	}
@@ -374,8 +379,15 @@ public class PdfUtil {
 		final Color greyVeryLight = grayscale ? greyVeryLightColorBw : greyVeryLightColor;
 		final Color greyVeryVeryLight = grayscale ? greyVeryVeryLightColorBw : greyVeryVeryLightColor;
 
+		// the compact layout uses the type scale of the overview on the first page
+		boolean compact = avalancheReport.getRegion().isPdfCompactLayout();
+		float fontSizeDangerRating = compact ? 12 : 14;
+		float fontSizeHeadline = compact ? 12 : 14;
+		float fontSizeHighlights = compact ? 11 : 14;
+		float fontSizeText = compact ? 9 : 10;
+		float marginTopHeadline = compact ? 6 : 10;
 		float leadingHeadline = 1.f;
-		float leadingText = 1.2f;
+		float leadingText = compact ? 1.15f : 1.2f;
 		float paddingLeft = 10.f;
 		float regionMapSize = 100;
 
@@ -386,7 +398,7 @@ public class PdfUtil {
 
 		Paragraph dangerRatingHeadline = new Paragraph(
 				avalancheBulletin.getHighestDangerRating().toString(lang.getLocale(), true)).setFont(openSansBoldFont)
-						.setFontSize(14)
+						.setFontSize(fontSizeDangerRating)
 						.setFontColor(getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale))
 						.setMultipliedLeading(leadingHeadline);
 		cell = new Cell(1, 1).add(dangerRatingHeadline);
@@ -407,8 +419,10 @@ public class PdfUtil {
 				.orElseGet(() -> lang.getCaamlBundleString("travelAdvisory.label"));
 			Color headlineColor = highlights.isPresent()
 				? getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale) : blackColor;
-			Paragraph headline = new Paragraph(headlineText)
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(headlineColor).setMarginTop(10)
+			Paragraph headline = highlights.isPresent() && compact
+				? createSpecialAlert(highlights.get()).setMarginTop(marginTopHeadline)
+				: new Paragraph(headlineText)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(headlineColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline);
 			Cell c = new Cell(1, 1).add(headline);
 			c.setTextAlignment(TextAlignment.LEFT);
@@ -421,7 +435,7 @@ public class PdfUtil {
 			travelAdvisoryComment.ifPresent(text -> {
 				com.itextpdf.layout.element.List list = new com.itextpdf.layout.element.List()
 					.setListSymbol("•").setSymbolIndent(5)
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
 				Texts.lines(text).forEach(line -> {
 					ListItem item = new ListItem();
 					item.add(new Paragraph(line).setMultipliedLeading(leadingText).setMargin(0));
@@ -437,11 +451,13 @@ public class PdfUtil {
 			});
 		} else {
 			highlights.ifPresent(text -> {
-				Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
+				Paragraph paragraph = compact
+					? createSpecialAlert(text)
+					: new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
 					.setFontSize(14)
 					.setFontColor(getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale))
-					.setMultipliedLeading(leadingText).setMarginBottom(5);
-				Cell c = new Cell(1, 1).add(paragraph);
+					.setMultipliedLeading(leadingText);
+				Cell c = new Cell(1, 1).add(paragraph.setMarginBottom(5));
 				c.setTextAlignment(TextAlignment.LEFT);
 				c.setPaddingLeft(paddingLeft);
 				c.setBorder(Border.NO_BORDER);
@@ -456,7 +472,7 @@ public class PdfUtil {
 			secondColumnWidths = new float[]{1, 1};
 			Table secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
 			Paragraph am = new Paragraph(lang.getCaamlBundleString("validTimePeriod.earlier"))
-				.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
+				.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
 			cell = new Cell(2, 1).add(am);
 			cell.setBorder(Border.NO_BORDER);
 			cell.setTextAlignment(TextAlignment.LEFT);
@@ -487,7 +503,7 @@ public class PdfUtil {
 
 			secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
 			Paragraph pm = new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
-				.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
+				.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
 			cell = new Cell(2, 1).add(pm);
 			cell.setBorder(Border.NO_BORDER);
 			cell.setTextAlignment(TextAlignment.LEFT);
@@ -544,14 +560,14 @@ public class PdfUtil {
 		if (hasAvalancheProblems) {
 			Cell c = new Cell(1, 1);
 			c.add(new Paragraph(lang.getCaamlBundleString("avalancheProblem.coreZones.label"))
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline));
 			if (avalancheBulletin.isHasDaytimeDependency()) {
 				c.add(new Paragraph(lang.getCaamlBundleString("validTimePeriod.earlier"))
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor).setMarginTop(5));
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor).setMarginTop(5));
 				c.add(createAvalancheProblems(avalancheBulletin.getForenoon()));
 				c.add(new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor).setMarginTop(5));
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor).setMarginTop(5));
 				c.add(createAvalancheProblems(avalancheBulletin.getAfternoon()));
 			} else {
 				c.add(createAvalancheProblems(avalancheBulletin.getForenoon()));
@@ -568,7 +584,7 @@ public class PdfUtil {
 		// avalanche activity
 		avalancheBulletin.getAvActivityHighlightsIn(lang).ifPresent(text -> {
 			Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
-				.setFontSize(14).setFontColor(blackColor).setMultipliedLeading(leadingHeadline);
+				.setFontSize(fontSizeHighlights).setFontColor(blackColor).setMultipliedLeading(leadingHeadline);
 			Cell c = new Cell(1, 1).add(paragraph);
 			c.setTextAlignment(TextAlignment.LEFT);
 			c.setPaddingLeft(paddingLeft);
@@ -580,7 +596,7 @@ public class PdfUtil {
 
 		avalancheBulletin.getAvActivityCommentIn(lang).ifPresent(text -> {
 			Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
-				.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+				.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 				.setMarginBottom(5);
 			Cell c = new Cell(1, 1).add(paragraph);
 			c.setTextAlignment(TextAlignment.LEFT);
@@ -605,7 +621,7 @@ public class PdfUtil {
 
 			if (hasSnowpack) {
 				cell = new Cell(1, 10).add(new Paragraph(lang.getCaamlBundleString("snowpack.label"))
-					.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(5)
+					.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(5)
 					.setMultipliedLeading(leadingHeadline));
 				cell.setTextAlignment(TextAlignment.LEFT);
 				cell.setPaddingLeft(paddingLeft);
@@ -661,7 +677,7 @@ public class PdfUtil {
 
 				snowpackStructureHighlights.ifPresent(text -> {
 					Paragraph paragraph = new Paragraph(replaceLinebreaks(text))
-						.setFont(openSansBoldFont).setFontSize(10).setFontColor(blackColor)
+						.setFont(openSansBoldFont).setFontSize(fontSizeText).setFontColor(blackColor)
 						.setMultipliedLeading(leadingText);
 					Cell c = new Cell(1, 1).add(paragraph);
 					c.setTextAlignment(TextAlignment.LEFT);
@@ -673,7 +689,7 @@ public class PdfUtil {
 
 				snowpackStructureComment.ifPresent(text -> {
 					Paragraph paragraph = new Paragraph(replaceLinebreaks(text))
-						.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor)
+						.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor)
 						.setMultipliedLeading(leadingText);
 					Cell c = new Cell(1, 1).add(paragraph);
 					c.setTextAlignment(TextAlignment.LEFT);
@@ -686,10 +702,10 @@ public class PdfUtil {
 
 			synopsisComment.ifPresent(text -> {
 				Paragraph weatherHeadline = new Paragraph(lang.getCaamlBundleString("synopsis.label"))
-					.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+					.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 					.setMultipliedLeading(leadingHeadline);
 				if (hasSnowpack) {
-					weatherHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(10);
+					weatherHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(marginTopHeadline);
 				}
 				Cell c = new Cell(1, 1).add(weatherHeadline);
 				c.setTextAlignment(TextAlignment.LEFT);
@@ -700,7 +716,7 @@ public class PdfUtil {
 
 				Paragraph weatherComment = new Paragraph(replaceLinebreaks(text))
 					.setFont(openSansRegularFont)
-					.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+					.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 					.setMarginBottom(5);
 				c = new Cell(1, 1).add(weatherComment);
 				c.setTextAlignment(TextAlignment.LEFT);
@@ -714,16 +730,16 @@ public class PdfUtil {
 		// development of avalanche danger
 		if (avalancheBulletin.getTendency() != null || tendencyComment.isPresent()) {
 			Paragraph developmentHeadline = new Paragraph(lang.getCaamlBundleString("tendency.progression.label"))
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline);
 			if (hasSnowpack || synopsisComment.isPresent()) {
-				developmentHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(10);
+				developmentHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(marginTopHeadline);
 			}
 			Cell c = new Cell(1, 1).add(developmentHeadline);
 			c.add(createDevelopment(avalancheBulletin));
 			tendencyComment.ifPresent(text -> c.add(new Paragraph(replaceLinebreaks(text))
 				.setFont(openSansRegularFont)
-				.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+				.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 				.setMarginBottom(5)));
 			c.setTextAlignment(TextAlignment.LEFT);
 			c.setPaddingLeft(paddingLeft);
