@@ -211,7 +211,9 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, 8).moveText(20, 20).setColor(blue, true)
 			.showText(copyright).endText();
 
-		Rectangle buttonRectangle = new Rectangle(pageSize.getWidth() - 150, 12, 130, 24);
+		// the compact layout has the link on the left and the footer logo on the right
+		boolean compact = region.isPdfCompactLayout();
+		Rectangle buttonRectangle = new Rectangle(compact ? 20 : pageSize.getWidth() - 150, 12, 130, 24);
 		pdfCanvas.rectangle(buttonRectangle).setColor(blue, true).fill();
 		pdfCanvas.beginText().setFontAndSize(openSansBoldFont, 8)
 			.moveText(buttonRectangle.getLeft() + 15, buttonRectangle.getBottom() + 9)
@@ -247,7 +249,8 @@ public class PdfUtil {
 		if (region.isPdfFooterLogo()) {
 			Image footerImg = PdfUtil.this.getImage(grayscale ? region.getPdfFooterLogoBwPath() : region.getPdfFooterLogoColorPath());
 			footerImg.scaleToFit(213, 40);
-			footerImg.setFixedPosition(15, 5 + (40 - footerImg.getImageScaledHeight()) / 2);
+			footerImg.setFixedPosition(compact ? pageSize.getWidth() - 20 - footerImg.getImageScaledWidth() : 15,
+				5 + (40 - footerImg.getImageScaledHeight()) / 2);
 			canvas.add(footerImg);
 		}
 
