@@ -400,7 +400,9 @@ public class PdfUtil {
 		float leadingHeadline = 1.f;
 		float leadingText = compact ? 1.15f : 1.2f;
 		float paddingLeft = 10.f;
-		float regionMapSize = 100;
+		float regionMapSize = compact ? 125 : 100;
+		// forenoon and afternoon side by side leave less room for the symbols
+		float regionMapSizeDaytime = compact ? 110 : 100;
 
 		float[] columnWidths = { 1 };
 		Table headTable = new Table(columnWidths).setBorder(null);
@@ -485,7 +487,7 @@ public class PdfUtil {
 				Cell daytimeCell = new Cell(1, 1).setBorder(Border.NO_BORDER).setPadding(0)
 					.add(new Paragraph(getDaytimeLabel(daytimeDependency))
 						.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor))
-					.add(createMapAndSymbols(avalancheBulletin, daytimeDependency, regionMapSize));
+					.add(createMapAndSymbols(avalancheBulletin, daytimeDependency, regionMapSizeDaytime));
 				if (daytimeDependency == DaytimeDependency.am) {
 					daytimeCell.setPaddingRight(5);
 				} else {
