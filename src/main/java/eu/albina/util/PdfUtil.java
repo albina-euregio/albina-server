@@ -7,6 +7,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -60,12 +61,15 @@ import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.layout.LayoutArea;
+import com.itextpdf.layout.layout.LayoutContext;
+import com.itextpdf.layout.layout.LayoutResult;
 import com.itextpdf.layout.properties.BorderCollapsePropertyValue;
 import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
 import com.itextpdf.layout.renderer.DocumentRenderer;
+import com.itextpdf.layout.renderer.IRenderer;
 
 import eu.albina.map.MapImageFormat;
 import eu.albina.map.MapUtil;
@@ -315,8 +319,8 @@ public class PdfUtil {
 	 * One card per bulletin: danger rating, map and symbols like on the bulletin page (forenoon and afternoon if
 	 * daytime dependent) and a key sentence, the special alert or else the travel advisory.
 	 */
-	private Div createBulletinOverview() throws MalformedURLException {
-		Div overview = new Div();
+	private List<Table> createBulletinOverview() throws MalformedURLException {
+		List<Table> overview = new ArrayList<>();
 		for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
 			DangerRating dangerRating = bulletin.getHighestDangerRating();
 			Cell dangerRatingCell = new Cell()
@@ -343,7 +347,7 @@ public class PdfUtil {
 					.addCell(new Cell().add(createSymbols(bulletin, daytimeDependency == DaytimeDependency.pm))
 						.setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE)));
 			}
-			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12).setKeepTogether(true)
+			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12)
 				.addCell(dangerRatingCell)
 				.addCell(new Cell().add(createKeySentence(bulletin))
 					.setBorder(Border.NO_BORDER).setPaddingLeft(10).setVerticalAlignment(VerticalAlignment.MIDDLE)));
@@ -1200,7 +1204,7 @@ public class PdfUtil {
 
 	/**
 	 * Front page of the compact layout, laid out top-down: general headline, overview map(s) (forenoon and afternoon
-	 * side by side), legend and an overview of all bulletins.
+	 * side by side), legend and an overview of the bulletins that fit on it.
 	 */
 	private void createCompactFrontPage(Document document) throws MalformedURLException {
 		avalancheReport.getGeneralHeadline(lang).ifPresent(text -> document.add(new Paragraph(text)
@@ -1237,7 +1241,15 @@ public class PdfUtil {
 		pdfCanvas.release();
 		document.add(new Div().setHeight(top - legendBottom + legendMargin));
 
-		document.add(createBulletinOverview());
+		// the overview must not overflow to the next page, the cards that do not fit are dropped
+		for (Table card : createBulletinOverview()) {
+			IRenderer renderer = card.createRendererSubTree().setParent(document.getRenderer());
+			LayoutResult result = renderer.layout(new LayoutContext(document.getRenderer().getCurrentArea().clone()));
+			if (result.getStatus() != LayoutResult.FULL) {
+				break;
+			}
+			document.add(card);
+		}
 	}
 
 	private void createPdfFrontPage(PdfDocument pdf) throws MalformedURLException {
