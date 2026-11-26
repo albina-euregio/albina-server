@@ -42,6 +42,7 @@ import com.itextpdf.kernel.pdf.WriterProperties;
 import com.itextpdf.kernel.pdf.action.PdfAction;
 import com.itextpdf.kernel.pdf.annot.PdfLinkAnnotation;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEvent;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEventHandler;
 import com.itextpdf.kernel.pdf.event.PdfDocumentEvent;
@@ -52,6 +53,7 @@ import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Div;
+import com.itextpdf.layout.element.LineSeparator;
 import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.ListItem;
 import com.itextpdf.layout.element.Paragraph;
@@ -152,9 +154,15 @@ public class PdfUtil {
 			} else {
 				createPdfFrontPage(pdf);
 			}
+			// the compact layout continues on the same page, a thick rule marks the start of each bulletin
+			boolean compact = avalancheReport.getRegion().isPdfCompactLayout();
+			boolean first = true;
 			for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
-				document.add(new AreaBreak());
-				createPdfBulletinPage(bulletin, document);
+				if (first || !compact) {
+					document.add(new AreaBreak());
+				}
+				createPdfBulletinPage(bulletin, document, first || !compact ? 0 : 20);
+				first = false;
 			}
 
 			return path;
@@ -377,7 +385,7 @@ public class PdfUtil {
 		return lang.getCaamlBundleString(daytimeDependency == DaytimeDependency.pm ? "validTimePeriod.later" : "validTimePeriod.earlier");
 	}
 
-	private void createPdfBulletinPage(AvalancheBulletin avalancheBulletin, Document document) throws IOException {
+	private void createPdfBulletinPage(AvalancheBulletin avalancheBulletin, Document document, float marginTop) throws IOException {
 		final Color blue = grayscale ? blueColorBw : getColor(avalancheReport.getRegion().getPdfColor());
 		final Color greyVeryLight = grayscale ? greyVeryLightColorBw : greyVeryLightColor;
 		final Color greyVeryVeryLight = grayscale ? greyVeryVeryLightColorBw : greyVeryVeryLightColor;
@@ -395,8 +403,8 @@ public class PdfUtil {
 		float regionMapSize = 100;
 
 		float[] columnWidths = { 1 };
-		Table table = new Table(columnWidths).setBorder(null);
-		table.setWidth(UnitValue.createPercentValue(100));
+		Table headTable = new Table(columnWidths).setBorder(null);
+		headTable.setWidth(UnitValue.createPercentValue(100));
 		Cell cell;
 
 		Paragraph dangerRatingHeadline = new Paragraph(
@@ -411,7 +419,7 @@ public class PdfUtil {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setBorderLeft(
 				new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-		table.addCell(cell);
+		headTable.addCell(cell);
 
 		// travel advisory, the special alert takes the place of its headline
 		Optional<String> highlights = avalancheBulletin.getHighlightsIn(lang);
@@ -433,7 +441,7 @@ public class PdfUtil {
 			c.setBorder(Border.NO_BORDER);
 			c.setBorderLeft(new SolidBorder(blue, 4));
 			c.setBackgroundColor(greyVeryVeryLight);
-			table.addCell(c);
+			headTable.addCell(c);
 
 			travelAdvisoryComment.ifPresent(text -> {
 				com.itextpdf.layout.element.List list = new com.itextpdf.layout.element.List()
@@ -450,7 +458,7 @@ public class PdfUtil {
 				commentCell.setBorder(Border.NO_BORDER);
 				commentCell.setBorderLeft(new SolidBorder(blue, 4));
 				commentCell.setBackgroundColor(greyVeryVeryLight);
-				table.addCell(commentCell);
+				headTable.addCell(commentCell);
 			});
 		} else {
 			highlights.ifPresent(text -> {
@@ -466,7 +474,7 @@ public class PdfUtil {
 				c.setBorder(Border.NO_BORDER);
 				c.setBorderLeft(
 					new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-				table.addCell(c);
+				headTable.addCell(c);
 			});
 		}
 
@@ -496,7 +504,18 @@ public class PdfUtil {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setBorderLeft(
 				new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-		table.addCell(cell);
+		headTable.addCell(cell);
+
+		// keep the rule, danger rating, highlights and map together on one page
+		Div head = new Div().setKeepTogether(true).setMarginTop(marginTop);
+		if (compact) {
+			SolidLine line = new SolidLine(3);
+			line.setColor(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale));
+			head.add(new LineSeparator(line).setMarginBottom(6));
+		}
+		document.add(head.add(headTable));
+		Table table = new Table(columnWidths).setBorder(null);
+		table.setWidth(UnitValue.createPercentValue(100));
 
 		// avalanche problems
 		boolean hasAvalancheProblems = hasAvalancheProblems(avalancheBulletin.getForenoon())
