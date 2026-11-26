@@ -239,7 +239,8 @@ public class PdfUtil {
 		else
 			logoImg = PdfUtil.this.getImage(region.getLogoPath());
 		logoImg.scaleToFit(130, 55);
-		logoImg.setFixedPosition(pageSize.getWidth() - 110, pageSize.getHeight() - 75);
+		logoImg.setFixedPosition(Math.min(pageSize.getWidth() - 110, pageSize.getWidth() - 20 - logoImg.getImageScaledWidth()),
+			pageSize.getHeight() - 75);
 		canvas.add(logoImg);
 
 		// Add secondary logo
