@@ -334,7 +334,14 @@ public class PdfUtil {
 					dangerRatingCell.add(new Paragraph(getDaytimeLabel(daytimeDependency))
 						.setFont(openSansBoldFont).setFontSize(7).setFontColor(greyDarkColor).setMargin(0));
 				}
-				dangerRatingCell.add(createMapAndSymbols(bulletin, daytimeDependency, 100));
+				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, bulletin)));
+				map.getAccessibilityProperties().setAlternateDescription(String.join(", ", bulletin.getPublishedRegions()));
+				map.scaleToFit(100, 100);
+				// tighter than createMapAndSymbols, so that four bulletins fit on the first page
+				dangerRatingCell.add(new Table(new float[]{105, 140}).setBorder(Border.NO_BORDER)
+					.addCell(new Cell().add(map).setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE))
+					.addCell(new Cell().add(createSymbols(bulletin, daytimeDependency == DaytimeDependency.pm))
+						.setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE)));
 			}
 			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12).setKeepTogether(true)
 				.addCell(dangerRatingCell)
