@@ -1,7 +1,6 @@
 package eu.albina.caaml;
 
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -107,7 +106,7 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 					.stream()
 					.flatMap(Caaml6::getDangerRatings)
 					.map(org.caaml.v6.DangerRating::getMainValue)
-					.max(Comparator.naturalOrder())
+					.max(org.caaml.v6.DangerRatingValue.BY_SEVERITY)
 					.orElse(null)
 				).toList()
 			))
