@@ -223,7 +223,7 @@ public class Region implements PersistentObject {
 	@Column(name = "PDF_MAP_HEIGHT")
 	private int pdfMapHeight;
 
-	@Schema(description = "Compact PDF layout: reduce page breaks")
+	@Schema(description = "Compact PDF layout: first page with overview map(s) and a short overview of all bulletins")
 	@Column(name = "PDF_COMPACT_LAYOUT")
 	private boolean pdfCompactLayout;
 

@@ -19,6 +19,7 @@
   <entry key="email.media.text">Cordiali saluti {0}</entry>
   <entry key="email.media.link.mp3">File MP3 </entry>
   <entry key="pdf.page-number">Pagina {0}</entry>
+  <entry key="pdf.special-alert">Allerta speciale</entry>
   <entry key="published">Pubblicato il </entry>
   <entry key="updated">Aggiornato</entry>
   <entry key="speech.bulletin.update">Aggiornamento del bollettino valanghe per {validityDate}.</entry>

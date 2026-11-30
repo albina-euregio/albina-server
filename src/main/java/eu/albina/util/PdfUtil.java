@@ -7,12 +7,15 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +32,7 @@ import com.itextpdf.kernel.colors.WebColors;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
 import com.itextpdf.kernel.geom.Rectangle;
+import com.itextpdf.kernel.pdf.PdfArray;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfDocumentInfo;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -36,7 +40,10 @@ import com.itextpdf.kernel.pdf.PdfString;
 import com.itextpdf.kernel.pdf.PdfViewerPreferences;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.WriterProperties;
+import com.itextpdf.kernel.pdf.action.PdfAction;
+import com.itextpdf.kernel.pdf.annot.PdfLinkAnnotation;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEvent;
 import com.itextpdf.kernel.pdf.event.AbstractPdfDocumentEventHandler;
 import com.itextpdf.kernel.pdf.event.PdfDocumentEvent;
@@ -47,17 +54,22 @@ import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.AreaBreak;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Div;
+import com.itextpdf.layout.element.LineSeparator;
 import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.ListItem;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.element.Text;
+import com.itextpdf.layout.layout.LayoutArea;
+import com.itextpdf.layout.layout.LayoutContext;
+import com.itextpdf.layout.layout.LayoutResult;
 import com.itextpdf.layout.properties.BorderCollapsePropertyValue;
 import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
 import com.itextpdf.layout.renderer.DocumentRenderer;
+import com.itextpdf.layout.renderer.IRenderer;
 
 import eu.albina.map.MapImageFormat;
 import eu.albina.map.MapUtil;
@@ -107,11 +119,13 @@ public class PdfUtil {
 	protected final AvalancheReport avalancheReport;
 	private final LanguageCode lang;
 	private final boolean grayscale;
+	private final boolean compact;
 
 	public PdfUtil(AvalancheReport avalancheReport, LanguageCode lang, boolean grayscale) {
 		this.avalancheReport = avalancheReport;
 		this.lang = lang;
 		this.grayscale = grayscale;
+		this.compact = avalancheReport.getRegion().isPdfCompactLayout();
 	}
 
 	public Path createPdf() throws IOException {
@@ -141,21 +155,18 @@ public class PdfUtil {
 			document.setRenderer(new DocumentRenderer(document));
 			document.setMargins(110, 30, 60, 50);
 
-			float frontPageBottom = createPdfFrontPage(pdf);
-
-			// compact layout: bulletins flow continuously, starting on the front page below the overview map and legend
-			boolean compactLayout = avalancheReport.getRegion().isPdfCompactLayout();
-			if (compactLayout) {
-				document.add(new Div().setHeight(pdf.getDefaultPageSize().getTop() - document.getTopMargin() - frontPageBottom));
+			if (compact) {
+				createCompactFrontPage(document);
+			} else {
+				createPdfFrontPage(pdf);
 			}
+			// the compact layout continues on the same page, a thick rule marks the start of each bulletin
 			boolean first = true;
 			for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
-				if (!compactLayout) {
+				if (first || !compact) {
 					document.add(new AreaBreak());
-				} else if (!first) {
-					document.add(new Div().setHeight(20));
 				}
-				createPdfBulletinPage(bulletin, document);
+				createPdfBulletinPage(bulletin, document, first || !compact ? 0 : 20);
 				first = false;
 			}
 
@@ -176,6 +187,14 @@ public class PdfUtil {
 		String headline = region.getWebsiteName(lang);
 		pdfCanvas.beginText().setFontAndSize(openSansLightFont, 14).moveText(20, pageSize.getTop() - 40)
 			.setColor(greyDarkColor, true).showText(headline).endText();
+		String websiteUrl = region.getWebsiteUrl(lang);
+		if (!websiteUrl.isEmpty()) {
+			float headlineWidth = openSansLightFont.getWidth(headline, 14);
+			Rectangle headlineRectangle = new Rectangle(20, pageSize.getTop() - 44, headlineWidth, 18);
+			page.addAnnotation(new PdfLinkAnnotation(headlineRectangle)
+				.setAction(PdfAction.createURI(websiteUrl))
+				.setBorder(new PdfArray(new float[]{0, 0, 0})));
+		}
 		String date = avalancheReport.getDate(lang);
 		if (BulletinStatus.isDraftOrUpdated(avalancheReport.getStatus())) {
 			String preview = lang.getBundleString("preview");
@@ -205,12 +224,12 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, 8).moveText(20, 20).setColor(blue, true)
 			.showText(copyright).endText();
 
-		String urlString = region.getWebsiteUrl(lang);
-		Rectangle buttonRectangle = new Rectangle(pageSize.getWidth() - 150, 12, 130, 24);
+		// the compact layout has the link on the left and the footer logo on the right
+		Rectangle buttonRectangle = new Rectangle(compact ? 20 : pageSize.getWidth() - 150, 12, 130, 24);
 		pdfCanvas.rectangle(buttonRectangle).setColor(blue, true).fill();
 		pdfCanvas.beginText().setFontAndSize(openSansBoldFont, 8)
 			.moveText(buttonRectangle.getLeft() + 15, buttonRectangle.getBottom() + 9)
-			.setColor(whiteColor, true).showText(urlString).endText();
+			.setColor(whiteColor, true).showText(websiteUrl).endText();
 
 		// Draw lines
 		pdfCanvas.setLineWidth(1).setStrokeColor(blue).moveTo(0, pageSize.getHeight() - 90)
@@ -234,14 +253,16 @@ public class PdfUtil {
 		else
 			logoImg = PdfUtil.this.getImage(region.getLogoPath());
 		logoImg.scaleToFit(130, 55);
-		logoImg.setFixedPosition(pageSize.getWidth() - 110, pageSize.getHeight() - 75);
+		logoImg.setFixedPosition(Math.min(pageSize.getWidth() - 110, pageSize.getWidth() - 20 - logoImg.getImageScaledWidth()),
+			pageSize.getHeight() - 75);
 		canvas.add(logoImg);
 
 		// Add secondary logo
 		if (region.isPdfFooterLogo()) {
 			Image footerImg = PdfUtil.this.getImage(grayscale ? region.getPdfFooterLogoBwPath() : region.getPdfFooterLogoColorPath());
 			footerImg.scaleToFit(213, 40);
-			footerImg.setFixedPosition(15, 5 + (40 - footerImg.getImageScaledHeight()) / 2);
+			footerImg.setFixedPosition(compact ? pageSize.getWidth() - 20 - footerImg.getImageScaledWidth() : 15,
+				5 + (40 - footerImg.getImageScaledHeight()) / 2);
 			canvas.add(footerImg);
 		}
 
@@ -294,15 +315,98 @@ public class PdfUtil {
 		return WebColors.getRGBColor(hex);
 	}
 
-	private void createPdfBulletinPage(AvalancheBulletin avalancheBulletin, Document document) throws IOException {
+	/**
+	 * One card per bulletin: danger rating, map and symbols like on the bulletin page (forenoon and afternoon if
+	 * daytime dependent) and a key sentence, the special alert or else the travel advisory.
+	 */
+	private List<Table> createBulletinOverview() throws MalformedURLException {
+		List<Table> overview = new ArrayList<>();
+		for (AvalancheBulletin bulletin : avalancheReport.getBulletins()) {
+			DangerRating dangerRating = bulletin.getHighestDangerRating();
+			Cell dangerRatingCell = new Cell()
+				.add(new Paragraph(dangerRating.toString(lang.getLocale(), true))
+					.setFont(openSansBoldFont).setFontSize(12).setMultipliedLeading(1.f).setMargin(0).setMarginBottom(4)
+					.setFontColor(getDangerRatingTextColor(dangerRating, grayscale))
+					.setBackgroundColor(getDangerRatingBackgroundColor(dangerRating, grayscale)))
+				.setBorder(Border.NO_BORDER).setBorderLeft(new SolidBorder(getDangerRatingColor(dangerRating, grayscale), 4))
+				.setPaddingLeft(8).setPaddingTop(2).setPaddingBottom(2);
+			List<DaytimeDependency> daytimes = bulletin.isHasDaytimeDependency()
+				? List.of(DaytimeDependency.am, DaytimeDependency.pm)
+				: List.of(DaytimeDependency.fd);
+			for (DaytimeDependency daytimeDependency : daytimes) {
+				if (daytimeDependency != DaytimeDependency.fd) {
+					dangerRatingCell.add(new Paragraph(getDaytimeLabel(daytimeDependency))
+						.setFont(openSansBoldFont).setFontSize(7).setFontColor(greyDarkColor).setMargin(0));
+				}
+				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, bulletin)));
+				map.getAccessibilityProperties().setAlternateDescription(String.join(", ", bulletin.getPublishedRegions()));
+				map.scaleToFit(100, 100);
+				// tighter than createMapAndSymbols, so that four bulletins fit on the first page
+				dangerRatingCell.add(new Table(new float[]{105, 140}).setBorder(Border.NO_BORDER)
+					.addCell(new Cell().add(map).setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE))
+					.addCell(new Cell().add(createSymbols(bulletin, daytimeDependency == DaytimeDependency.pm))
+						.setBorder(Border.NO_BORDER).setPadding(0).setVerticalAlignment(VerticalAlignment.MIDDLE)));
+			}
+			overview.add(new Table(new float[]{265, 250}).setBorder(Border.NO_BORDER).setMarginBottom(12)
+				.addCell(dangerRatingCell)
+				.addCell(new Cell().add(createKeySentence(bulletin))
+					.setBorder(Border.NO_BORDER).setPaddingLeft(10).setVerticalAlignment(VerticalAlignment.MIDDLE)));
+		}
+		return overview;
+	}
+
+	private Div createKeySentence(AvalancheBulletin bulletin) {
+		Optional<String> highlights = bulletin.getHighlightsIn(lang);
+		if (highlights.isPresent()) {
+			return new Div()
+				.add(new Paragraph(lang.getBundleString("pdf.special-alert").toUpperCase(lang.getLocale()))
+					.setFont(openSansBoldFont).setFontSize(7).setFontColor(grayscale ? blackColor : redColor)
+					.setCharacterSpacing(0.5f).setMargin(0))
+				.add(createSpecialAlert(highlights.get()).setMargin(0));
+		}
+		Optional<String> travelAdvisoryHighlights = bulletin.getTravelAdvisoryHighlightsIn(lang);
+		Optional<String> travelAdvisoryComment = bulletin.getTravelAdvisoryCommentIn(lang);
+		if (travelAdvisoryHighlights.isEmpty() && travelAdvisoryComment.isEmpty()) {
+			return new Div();
+		}
+		// same title as on the bulletin page
+		String title = travelAdvisoryHighlights.map(this::replaceLinebreaks)
+			.orElseGet(() -> lang.getCaamlBundleString("travelAdvisory.label"));
+		Div div = new Div().add(new Paragraph(title).setFont(openSansBoldFont).setFontSize(9).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMargin(0));
+		travelAdvisoryComment.ifPresent(text -> div.add(new Paragraph(
+			Texts.lines(text).stream().map(line -> "• " + line).collect(Collectors.joining("\n")))
+			.setFont(openSansRegularFont).setFontSize(9).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMargin(0).setMarginTop(3)));
+		return div;
+	}
+
+	private Paragraph createSpecialAlert(String text) {
+		return new Paragraph(replaceLinebreaks(text)).setFont(openSansBoldFont).setFontSize(9)
+			.setFontColor(grayscale ? blackColor : redColor).setMultipliedLeading(1.1f);
+	}
+
+	private String getDaytimeLabel(DaytimeDependency daytimeDependency) {
+		return lang.getCaamlBundleString(daytimeDependency == DaytimeDependency.pm ? "validTimePeriod.later" : "validTimePeriod.earlier");
+	}
+
+	private void createPdfBulletinPage(AvalancheBulletin avalancheBulletin, Document document, float marginTop) throws IOException {
 		final Color blue = grayscale ? blueColorBw : getColor(avalancheReport.getRegion().getPdfColor());
 		final Color greyVeryLight = grayscale ? greyVeryLightColorBw : greyVeryLightColor;
 		final Color greyVeryVeryLight = grayscale ? greyVeryVeryLightColorBw : greyVeryVeryLightColor;
 
+		// the compact layout uses the type scale of the overview on the first page
+		float fontSizeDangerRating = compact ? 12 : 14;
+		float fontSizeHeadline = compact ? 12 : 14;
+		float fontSizeHighlights = compact ? 11 : 14;
+		float fontSizeText = compact ? 9 : 10;
+		float marginTopHeadline = compact ? 6 : 10;
 		float leadingHeadline = 1.f;
-		float leadingText = 1.2f;
+		float leadingText = compact ? 1.15f : 1.2f;
 		float paddingLeft = 10.f;
-		float regionMapSize = 100;
+		float regionMapSize = compact ? 125 : 100;
+		// forenoon and afternoon side by side leave less room for the symbols
+		float regionMapSizeDaytime = compact ? 110 : 100;
 
 		float[] columnWidths = { 1 };
 		Table headTable = new Table(columnWidths).setBorder(null);
@@ -311,7 +415,7 @@ public class PdfUtil {
 
 		Paragraph dangerRatingHeadline = new Paragraph(
 				avalancheBulletin.getHighestDangerRating().toString(lang.getLocale(), true)).setFont(openSansBoldFont)
-						.setFontSize(14)
+						.setFontSize(fontSizeDangerRating)
 						.setFontColor(getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale))
 						.setMultipliedLeading(leadingHeadline);
 		cell = new Cell(1, 1).add(dangerRatingHeadline);
@@ -332,8 +436,10 @@ public class PdfUtil {
 				.orElseGet(() -> lang.getCaamlBundleString("travelAdvisory.label"));
 			Color headlineColor = highlights.isPresent()
 				? getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale) : blackColor;
-			Paragraph headline = new Paragraph(headlineText)
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(headlineColor).setMarginTop(10)
+			Paragraph headline = highlights.isPresent() && compact
+				? createSpecialAlert(highlights.get()).setMarginTop(marginTopHeadline)
+				: new Paragraph(headlineText)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(headlineColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline);
 			Cell c = new Cell(1, 1).add(headline);
 			c.setTextAlignment(TextAlignment.LEFT);
@@ -346,7 +452,7 @@ public class PdfUtil {
 			travelAdvisoryComment.ifPresent(text -> {
 				com.itextpdf.layout.element.List list = new com.itextpdf.layout.element.List()
 					.setListSymbol("•").setSymbolIndent(5)
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor);
 				Texts.lines(text).forEach(line -> {
 					ListItem item = new ListItem();
 					item.add(new Paragraph(line).setMultipliedLeading(leadingText).setMargin(0));
@@ -362,11 +468,13 @@ public class PdfUtil {
 			});
 		} else {
 			highlights.ifPresent(text -> {
-				Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
+				Paragraph paragraph = compact
+					? createSpecialAlert(text)
+					: new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
 					.setFontSize(14)
 					.setFontColor(getDangerRatingTextColor(avalancheBulletin.getHighestDangerRating(), grayscale))
-					.setMultipliedLeading(leadingText).setMarginBottom(5);
-				Cell c = new Cell(1, 1).add(paragraph);
+					.setMultipliedLeading(leadingText);
+				Cell c = new Cell(1, 1).add(paragraph.setMarginBottom(5));
 				c.setTextAlignment(TextAlignment.LEFT);
 				c.setPaddingLeft(paddingLeft);
 				c.setBorder(Border.NO_BORDER);
@@ -376,80 +484,24 @@ public class PdfUtil {
 			});
 		}
 
-		float[] secondColumnWidths;
 		if (avalancheBulletin.isHasDaytimeDependency()) {
-			secondColumnWidths = new float[]{1, 1};
-			Table secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			Paragraph am = new Paragraph(lang.getCaamlBundleString("validTimePeriod.earlier"))
-				.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
-			cell = new Cell(2, 1).add(am);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			secondTable.addHeaderCell(cell);
-			ImageData regionAMImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.am, avalancheBulletin));
-			Image regionAMImg = new Image(regionAMImageDate);
-			regionAMImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionAMImg.scaleToFit(regionMapSize, regionMapSize);
-			regionAMImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionAMImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, false));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 10);
-			cell.add(secondTable);
-			cell.setVerticalAlignment(VerticalAlignment.TOP);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			cell.setPaddingLeft(paddingLeft);
-			cell.setPaddingRight(5);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setBorderLeft(
-					new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-			headTable.addCell(cell);
-
-			secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			Paragraph pm = new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
-				.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor);
-			cell = new Cell(2, 1).add(pm);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setTextAlignment(TextAlignment.LEFT);
-			secondTable.addHeaderCell(cell);
-			ImageData regionPMImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.pm, avalancheBulletin));
-			Image regionPMImg = new Image(regionPMImageDate);
-			regionPMImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionPMImg.scaleToFit(regionMapSize, regionMapSize);
-			regionPMImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionPMImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, true));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1);
-			cell.add(secondTable);
+			Table daytimeTable = new Table(UnitValue.createPercentArray(new float[]{1, 1})).useAllAvailableWidth()
+				.setBorder(Border.NO_BORDER);
+			for (DaytimeDependency daytimeDependency : List.of(DaytimeDependency.am, DaytimeDependency.pm)) {
+				Cell daytimeCell = new Cell(1, 1).setBorder(Border.NO_BORDER).setPadding(0)
+					.add(new Paragraph(getDaytimeLabel(daytimeDependency))
+						.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor))
+					.add(createMapAndSymbols(avalancheBulletin, daytimeDependency, regionMapSizeDaytime));
+				if (daytimeDependency == DaytimeDependency.am) {
+					daytimeCell.setPaddingRight(5);
+				} else {
+					daytimeCell.setPaddingLeft(5);
+				}
+				daytimeTable.addCell(daytimeCell);
+			}
+			cell = new Cell(1, 1).add(daytimeTable);
 		} else {
-			secondColumnWidths = new float[]{1, 1};
-			Table secondTable = new Table(secondColumnWidths).setBorder(Border.NO_BORDER);
-			ImageData regionImageDate = ImageDataFactory.create(getMapImage(DaytimeDependency.fd, avalancheBulletin));
-			Image regionImg = new Image(regionImageDate);
-			regionImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
-			regionImg.scaleToFit(regionMapSize, regionMapSize);
-			regionImg.setMarginRight(10);
-			cell = new Cell(1, 1).add(regionImg);
-			cell.setBorder(Border.NO_BORDER);
-			cell.setVerticalAlignment(VerticalAlignment.MIDDLE);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1)
-					.add(createSymbols(avalancheBulletin, false));
-			cell.setBorder(Border.NO_BORDER);
-			secondTable.addCell(cell);
-			cell = new Cell(1, 1);
-			cell.add(secondTable);
+			cell = new Cell(1, 1).add(createMapAndSymbols(avalancheBulletin, DaytimeDependency.fd, regionMapSize));
 		}
 		cell.setVerticalAlignment(VerticalAlignment.TOP);
 		cell.setTextAlignment(TextAlignment.LEFT);
@@ -458,13 +510,16 @@ public class PdfUtil {
 		cell.setBorder(Border.NO_BORDER);
 		cell.setBorderLeft(
 				new SolidBorder(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale), 4));
-		if (avalancheBulletin.isHasDaytimeDependency()) {
-			cell.setBorderTop(new SolidBorder(blackColor, 0.5f));
-		}
 		headTable.addCell(cell);
 
-		// keep danger rating, highlights and map together on one page
-		headTable.setKeepTogether(true);
+		// keep the rule, danger rating, highlights and map together on one page
+		Div head = new Div().setKeepTogether(true).setMarginTop(marginTop);
+		if (compact) {
+			SolidLine line = new SolidLine(3);
+			line.setColor(getDangerRatingColor(avalancheBulletin.getHighestDangerRating(), grayscale));
+			head.add(new LineSeparator(line).setMarginBottom(6));
+		}
+		document.add(head.add(headTable));
 		Table table = new Table(columnWidths).setBorder(null);
 		table.setWidth(UnitValue.createPercentValue(100));
 
@@ -474,14 +529,14 @@ public class PdfUtil {
 		if (hasAvalancheProblems) {
 			Cell c = new Cell(1, 1);
 			c.add(new Paragraph(lang.getCaamlBundleString("avalancheProblem.coreZones.label"))
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline));
 			if (avalancheBulletin.isHasDaytimeDependency()) {
 				c.add(new Paragraph(lang.getCaamlBundleString("validTimePeriod.earlier"))
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor).setMarginTop(5));
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor).setMarginTop(5));
 				c.add(createAvalancheProblems(avalancheBulletin.getForenoon()));
 				c.add(new Paragraph(lang.getCaamlBundleString("validTimePeriod.later"))
-					.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor).setMarginTop(5));
+					.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor).setMarginTop(5));
 				c.add(createAvalancheProblems(avalancheBulletin.getAfternoon()));
 			} else {
 				c.add(createAvalancheProblems(avalancheBulletin.getForenoon()));
@@ -498,7 +553,7 @@ public class PdfUtil {
 		// avalanche activity
 		avalancheBulletin.getAvActivityHighlightsIn(lang).ifPresent(text -> {
 			Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
-				.setFontSize(14).setFontColor(blackColor).setMultipliedLeading(leadingHeadline);
+				.setFontSize(fontSizeHighlights).setFontColor(blackColor).setMultipliedLeading(leadingHeadline);
 			Cell c = new Cell(1, 1).add(paragraph);
 			c.setTextAlignment(TextAlignment.LEFT);
 			c.setPaddingLeft(paddingLeft);
@@ -510,7 +565,7 @@ public class PdfUtil {
 
 		avalancheBulletin.getAvActivityCommentIn(lang).ifPresent(text -> {
 			Paragraph paragraph = new Paragraph(replaceLinebreaks(text)).setFont(openSansRegularFont)
-				.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+				.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 				.setMarginBottom(5);
 			Cell c = new Cell(1, 1).add(paragraph);
 			c.setTextAlignment(TextAlignment.LEFT);
@@ -535,7 +590,7 @@ public class PdfUtil {
 
 			if (hasSnowpack) {
 				cell = new Cell(1, 10).add(new Paragraph(lang.getCaamlBundleString("snowpack.label"))
-					.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(5)
+					.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(5)
 					.setMultipliedLeading(leadingHeadline));
 				cell.setTextAlignment(TextAlignment.LEFT);
 				cell.setPaddingLeft(paddingLeft);
@@ -591,7 +646,7 @@ public class PdfUtil {
 
 				snowpackStructureHighlights.ifPresent(text -> {
 					Paragraph paragraph = new Paragraph(replaceLinebreaks(text))
-						.setFont(openSansBoldFont).setFontSize(10).setFontColor(blackColor)
+						.setFont(openSansBoldFont).setFontSize(fontSizeText).setFontColor(blackColor)
 						.setMultipliedLeading(leadingText);
 					Cell c = new Cell(1, 1).add(paragraph);
 					c.setTextAlignment(TextAlignment.LEFT);
@@ -603,7 +658,7 @@ public class PdfUtil {
 
 				snowpackStructureComment.ifPresent(text -> {
 					Paragraph paragraph = new Paragraph(replaceLinebreaks(text))
-						.setFont(openSansRegularFont).setFontSize(10).setFontColor(blackColor)
+						.setFont(openSansRegularFont).setFontSize(fontSizeText).setFontColor(blackColor)
 						.setMultipliedLeading(leadingText);
 					Cell c = new Cell(1, 1).add(paragraph);
 					c.setTextAlignment(TextAlignment.LEFT);
@@ -616,10 +671,10 @@ public class PdfUtil {
 
 			synopsisComment.ifPresent(text -> {
 				Paragraph weatherHeadline = new Paragraph(lang.getCaamlBundleString("synopsis.label"))
-					.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+					.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 					.setMultipliedLeading(leadingHeadline);
 				if (hasSnowpack) {
-					weatherHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(10);
+					weatherHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(marginTopHeadline);
 				}
 				Cell c = new Cell(1, 1).add(weatherHeadline);
 				c.setTextAlignment(TextAlignment.LEFT);
@@ -630,7 +685,7 @@ public class PdfUtil {
 
 				Paragraph weatherComment = new Paragraph(replaceLinebreaks(text))
 					.setFont(openSansRegularFont)
-					.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+					.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 					.setMarginBottom(5);
 				c = new Cell(1, 1).add(weatherComment);
 				c.setTextAlignment(TextAlignment.LEFT);
@@ -644,16 +699,16 @@ public class PdfUtil {
 		// development of avalanche danger
 		if (avalancheBulletin.getTendency() != null || tendencyComment.isPresent()) {
 			Paragraph developmentHeadline = new Paragraph(lang.getCaamlBundleString("tendency.progression.label"))
-				.setFont(openSansRegularFont).setFontSize(14).setFontColor(blackColor).setMarginTop(10)
+				.setFont(openSansRegularFont).setFontSize(fontSizeHeadline).setFontColor(blackColor).setMarginTop(marginTopHeadline)
 				.setMultipliedLeading(leadingHeadline);
 			if (hasSnowpack || synopsisComment.isPresent()) {
-				developmentHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(10);
+				developmentHeadline.setBorderTop(new SolidBorder(greyVeryLight, 1)).setPaddingTop(marginTopHeadline);
 			}
 			Cell c = new Cell(1, 1).add(developmentHeadline);
 			c.add(createDevelopment(avalancheBulletin));
 			tendencyComment.ifPresent(text -> c.add(new Paragraph(replaceLinebreaks(text))
 				.setFont(openSansRegularFont)
-				.setFontSize(10).setFontColor(blackColor).setMultipliedLeading(leadingText)
+				.setFontSize(fontSizeText).setFontColor(blackColor).setMultipliedLeading(leadingText)
 				.setMarginBottom(5)));
 			c.setTextAlignment(TextAlignment.LEFT);
 			c.setPaddingLeft(paddingLeft);
@@ -663,8 +718,18 @@ public class PdfUtil {
 			table.addCell(c);
 		}
 
-		document.add(headTable);
 		document.add(table).setLeftMargin(50);
+	}
+
+	private Table createMapAndSymbols(AvalancheBulletin avalancheBulletin, DaytimeDependency daytimeDependency, float regionMapSize) throws MalformedURLException {
+		Image regionImg = new Image(ImageDataFactory.create(getMapImage(daytimeDependency, avalancheBulletin)));
+		regionImg.getAccessibilityProperties().setAlternateDescription(String.join(", ", avalancheBulletin.getPublishedRegions()));
+		regionImg.scaleToFit(regionMapSize, regionMapSize);
+		regionImg.setMarginRight(10);
+		return new Table(new float[]{1, 1}).setBorder(Border.NO_BORDER)
+			.addCell(new Cell(1, 1).add(regionImg).setBorder(Border.NO_BORDER).setVerticalAlignment(VerticalAlignment.MIDDLE))
+			.addCell(new Cell(1, 1).add(createSymbols(avalancheBulletin, daytimeDependency == DaytimeDependency.pm))
+				.setBorder(Border.NO_BORDER));
 	}
 
 	private Table createSymbols(AvalancheBulletin avalancheBulletin, boolean isAfternoon) {
@@ -1138,9 +1203,56 @@ public class PdfUtil {
 	}
 
 	/**
-	 * @return the y coordinate below the lowest content (the legend) of the front page
+	 * Front page of the compact layout, laid out top-down: general headline, overview map(s) (forenoon and afternoon
+	 * side by side), legend and an overview of the bulletins that fit on it.
 	 */
-	private float createPdfFrontPage(PdfDocument pdf) throws MalformedURLException {
+	private void createCompactFrontPage(Document document) throws MalformedURLException {
+		avalancheReport.getGeneralHeadline(lang).ifPresent(text -> document.add(new Paragraph(text)
+			.setFont(openSansBoldFont).setFontSize(14).setFontColor(blackColor)
+			.setMultipliedLeading(1.1f).setMarginTop(0).setMarginBottom(10)));
+
+		if (avalancheReport.hasDaytimeDependency()) {
+			Table maps = new Table(2).useAllAvailableWidth().setBorder(Border.NO_BORDER);
+			for (DaytimeDependency daytimeDependency : List.of(DaytimeDependency.am, DaytimeDependency.pm)) {
+				String label = getDaytimeLabel(daytimeDependency);
+				Image map = new Image(ImageDataFactory.create(getMapImage(daytimeDependency))).setAutoScaleWidth(true);
+				map.getAccessibilityProperties().setAlternateDescription(lang.getCaamlBundleString("forecast.label") + " " + label);
+				maps.addCell(new Cell().setBorder(Border.NO_BORDER).setPadding(0)
+					.setPaddingLeft(daytimeDependency == DaytimeDependency.am ? 0 : 5)
+					.setPaddingRight(daytimeDependency == DaytimeDependency.am ? 5 : 0)
+					.add(new Paragraph(label).setFont(openSansBoldFont).setFontSize(12).setFontColor(blackColor).setMargin(0).setMarginBottom(3))
+					.add(map));
+			}
+			document.add(maps);
+		} else {
+			Image map = new Image(ImageDataFactory.create(getMapImage(DaytimeDependency.fd)))
+				.setWidth(UnitValue.createPercentValue(75)).setHorizontalAlignment(HorizontalAlignment.CENTER);
+			map.getAccessibilityProperties().setAlternateDescription(lang.getCaamlBundleString("forecast.label"));
+			document.add(map);
+		}
+
+		// the legend is drawn on the canvas, reserve its space and a margin above and below in the document flow
+		int legendMargin = 25;
+		LayoutArea area = document.getRenderer().getCurrentArea();
+		float top = area.getBBox().getTop();
+		PdfPage page = document.getPdfDocument().getPage(area.getPageNumber());
+		PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamAfter(), page.getResources(), document.getPdfDocument());
+		float legendBottom = drawLegend(pdfCanvas, page.getPageSize(), (int) top - legendMargin);
+		pdfCanvas.release();
+		document.add(new Div().setHeight(top - legendBottom + legendMargin));
+
+		// the overview must not overflow to the next page, the cards that do not fit are dropped
+		for (Table card : createBulletinOverview()) {
+			IRenderer renderer = card.createRendererSubTree().setParent(document.getRenderer());
+			LayoutResult result = renderer.layout(new LayoutContext(document.getRenderer().getCurrentArea().clone()));
+			if (result.getStatus() != LayoutResult.FULL) {
+				break;
+			}
+			document.add(card);
+		}
+	}
+
+	private void createPdfFrontPage(PdfDocument pdf) throws MalformedURLException {
 		PdfPage page = pdf.addNewPage();
 		Rectangle pageSize = page.getPageSize();
 		PdfCanvas pdfCanvas = new PdfCanvas(page.newContentStreamBefore(), page.getResources(), pdf);
@@ -1209,9 +1321,16 @@ public class PdfUtil {
 			canvas.add(overviewMapImg);
 		}
 
-		int legendY = mapY - 40;
+		drawLegend(pdfCanvas, pageSize, mapY - 40);
 
-		// add legend
+		canvas.close();
+		pdfCanvas.release();
+	}
+
+	/**
+	 * @return the baseline of the legend's lowest text line
+	 */
+	private int drawLegend(PdfCanvas pdfCanvas, Rectangle pageSize, int legendY) {
 		int legendEntryWidth = 50;
 		int legendEntryHeight = 8;
 
@@ -1323,10 +1442,7 @@ public class PdfUtil {
 		pdfCanvas.beginText().setFontAndSize(openSansRegularFont, fontSize)
 				.moveText(pageSize.getWidth() / 2f + 2 * legendEntryWidth - width, y).setColor(blackColor, true)
 				.showText(DangerRating.very_high.toString(lang.getLocale(), false)).endText();
-
-		canvas.close();
-		pdfCanvas.release();
-		return y - 20;
+		return y;
 	}
 
 	protected String getMapImage(DaytimeDependency daytimeDependency, AvalancheBulletin avalancheBulletin) throws MalformedURLException {

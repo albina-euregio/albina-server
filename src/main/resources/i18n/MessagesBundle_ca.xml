@@ -19,6 +19,7 @@
   <entry key="email.media.text">Salutacions, {0}</entry>
   <entry key="email.media.link.mp3">Fitxer MP3</entry>
   <entry key="pdf.page-number">Pàgina {0}</entry>
+  <entry key="pdf.special-alert">Alerta especial</entry>
   <entry key="published">Publicat </entry>
   <entry key="updated">Actualització en </entry>
   <entry key="speech.bulletin.update">Actualització del butlletí d'allaus per {validityDate}.</entry>

@@ -19,6 +19,7 @@
   <entry key="email.media.text">Cordialement, {0}</entry>
   <entry key="email.media.link.mp3">Fichier MP3</entry>
   <entry key="pdf.page-number">Page {0}</entry>
+  <entry key="pdf.special-alert">Vigilance particulière</entry>
   <entry key="published">Publié </entry>
   <entry key="updated">Mise à jour du </entry>
   <entry key="speech.bulletin.update">Mise à jour des prévisions d'avalanches pour {validityDate}.</entry>
