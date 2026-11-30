@@ -13,9 +13,9 @@ import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 import eu.albina.controller.AvalancheReportController;
+import eu.albina.controller.RegionRepository;
 import eu.albina.controller.publication.rapidmail.RapidMailController;
 import eu.albina.model.LocalServerInstance;
 import io.micronaut.serde.ObjectMapper;
@@ -50,6 +50,9 @@ public class PublicationController {
 
 	@Inject
 	private AvalancheReportController avalancheReportController;
+
+	@Inject
+	RegionRepository regionRepository;
 
 	@Inject
 	WhatsAppController whatsAppController;
@@ -128,13 +131,10 @@ public class PublicationController {
 		try {
 			logger.info("CAAMLv6 production for {} started", avalancheReport);
 			Region region = avalancheReport.getRegion();
-			Set<Region> regions = region.getSubRegions().isEmpty() // no AvalancheReports for "EUREGIO"
-				? Set.of(region)
-				: region.getSubRegions();
 			List<AvalancheReport> previousReports = avalancheReportController.getPublishedBulletins(
 				avalancheReport.getDate().minusDays(7).toInstant(),
 				avalancheReport.getDate().minusDays(1).toInstant(),
-				regions
+				regionRepository.getPublishBulletinRegions() // bulletins may span multiple regions (e.g. AT-07 and IT-32-BZ)
 			).values().stream()
 				.filter(bulletins -> !bulletins.isEmpty())
 				.map(bulletins -> AvalancheReport.of(bulletins, region, avalancheReport.getServerInstance()))

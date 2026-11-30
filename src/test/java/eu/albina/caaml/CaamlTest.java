@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import eu.albina.AvalancheBulletinTestUtils;
 import eu.albina.RegionTestUtils;
@@ -41,6 +43,7 @@ import eu.albina.controller.AvalancheReportController;
 import eu.albina.model.AvalancheBulletin;
 import eu.albina.model.AvalancheReport;
 import eu.albina.model.enumerations.LanguageCode;
+import org.caaml.v6.DangerRatingValue;
 
 @MicronautTest
 public class CaamlTest {
@@ -205,5 +208,62 @@ public class CaamlTest {
 	@Test
 	public void toCAAMLv6_custom_data_images() throws Exception {
 		toCAAMLv6("bulletin_with_photos.json", "bulletin_with_photos.caaml.v6.json");
+	}
+
+	/**
+	 * Cross-border bulletin 2fa71a64 (AT-07 and IT-32-BZ) in the AT-07 CAAML: the previous AT-07 reports only
+	 * contain AT-07 micro regions as published regions, hence the previous IT-32-BZ reports are needed as well.
+	 */
+	@Test
+	public void toCAAMLv6_tendencyProgressionCrossBorder() {
+		Region tyrol = regionTestUtils.regionTyrol();
+		Region southTyrol = regionTestUtils.regionSouthTyrol();
+		AvalancheReport report = AvalancheReport.of(getAvalancheReport("2026-04-13.json").getBulletins().stream()
+			.filter(b -> b.getPublishedRegions().stream().anyMatch(tyrol::affects))
+			.toList(), tyrol, serverInstance);
+		Map<String, List<DangerRatingValue>> expected = Map.of(
+			"AT-07-19", List.of(DangerRatingValue.considerable, DangerRatingValue.considerable, DangerRatingValue.considerable),
+			"IT-32-BZ-05-03", List.of(DangerRatingValue.considerable, DangerRatingValue.considerable, DangerRatingValue.considerable));
+
+		List<AvalancheReport> previousReports = Stream.of("2026-04-10.json", "2026-04-11.json", "2026-04-12.json")
+			.map(resource -> getAvalancheReport(resource).getBulletins())
+			.map(bulletins -> Stream.of(tyrol, southTyrol)
+				.flatMap(region -> bulletins.stream()
+					.filter(b -> b.getPublishedRegions().stream().anyMatch(region::affects))
+					.map(b -> b.withRegionFilter(region)))
+				.toList())
+			.map(bulletins -> AvalancheReport.of(bulletins, tyrol, serverInstance))
+			.toList();
+		Map<String, List<DangerRatingValue>> actual = getTendencyProgression(report, previousReports);
+		Assertions.assertEquals(List.of("2026-04-10", "2026-04-11", "2026-04-12"), getTendencyProgressionDates(report, previousReports));
+		expected.forEach((microRegion, ratings) -> Assertions.assertEquals(ratings, actual.get(microRegion), microRegion));
+
+		// previous AT-07 reports only: no tendency progression for IT-32-BZ micro regions
+		List<AvalancheReport> previousTyrolReports = previousReports.stream()
+			.map(r -> AvalancheReport.of(r.getBulletins().stream()
+				.filter(b -> b.getPublishedRegions().stream().anyMatch(tyrol::affects))
+				.filter(b -> b.getPublishedRegions().stream().noneMatch(southTyrol::affects))
+				.toList(), tyrol, serverInstance))
+			.toList();
+		Map<String, List<DangerRatingValue>> actualTyrol = getTendencyProgression(report, previousTyrolReports);
+		Assertions.assertEquals(expected.get("AT-07-19"), actualTyrol.get("AT-07-19"));
+		Assertions.assertEquals(Arrays.asList(null, null, null), actualTyrol.get("IT-32-BZ-05-03"));
+	}
+
+	private Map<String, List<DangerRatingValue>> getTendencyProgression(AvalancheReport report, List<AvalancheReport> previousReports) {
+		return getBulletin2fa71a64(report, previousReports).getCustomData().ALBINA().tendencyProgression().dangerRatings();
+	}
+
+	private List<String> getTendencyProgressionDates(AvalancheReport report, List<AvalancheReport> previousReports) {
+		return getBulletin2fa71a64(report, previousReports).getCustomData().ALBINA().tendencyProgression().dates().stream()
+			.map(LocalDate::toString)
+			.toList();
+	}
+
+	private org.caaml.v6.AvalancheBulletin getBulletin2fa71a64(AvalancheReport report, List<AvalancheReport> previousReports) {
+		return new Caaml6(report, previousReports, LanguageCode.en).toCAAML().getBulletins().stream()
+			.filter(b -> b.getBulletinID().startsWith("2fa71a64"))
+			.findFirst()
+			.orElseThrow();
 	}
 }
