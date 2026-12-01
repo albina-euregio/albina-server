@@ -262,6 +262,7 @@ public class AvalancheBulletinController {
 		}
 
 		// Bulletin has to be created
+		resetPhotoIds(newBulletin);
 		newBulletin.setId(null);
 		avalancheBulletinRepository.save(newBulletin);
 		resultBulletins.put(newBulletin.getId(), newBulletin);
