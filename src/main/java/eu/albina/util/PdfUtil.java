@@ -252,7 +252,7 @@ public class PdfUtil {
 			logoImg = PdfUtil.this.getImage(region.getLogoBwPath());
 		else
 			logoImg = PdfUtil.this.getImage(region.getLogoPath());
-		logoImg.scaleToFit(130, 55);
+		logoImg.scaleToFit(compact ? 220 : 130, 55);
 		logoImg.setFixedPosition(Math.min(pageSize.getWidth() - 110, pageSize.getWidth() - 20 - logoImg.getImageScaledWidth()),
 			pageSize.getHeight() - 75);
 		canvas.add(logoImg);
