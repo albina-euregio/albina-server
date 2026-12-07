@@ -97,9 +97,6 @@ public class IncidentService {
 			return findById(id.toString())
 				.orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "No incident with id: " + id));
 		}
-
-		/** Deletes the incident only if it is not published, returns the number of deleted rows. */
-		int deleteByIdAndPublicDataIsNull(String id);
 	}
 
 	@Inject
@@ -168,14 +165,48 @@ public class IncidentService {
 	}
 
 	/**
-	 * Roles allowed to publish or unpublish incidents, i.e. to change what is publicly visible.
-	 * Keep in sync with {@code @Secured} on {@link #publishIncident} and {@link #unpublishIncident}.
+	 * Roles allowed to verify incidents and to change verified ones. Verifying an incident hands it over from a
+	 * FOREMAN to the forecasters: the FOREMAN may then no longer edit, unpublish or delete it, only publish it.
 	 */
-	private static final Set<String> PUBLISH_ROLES = Set.of(Role.Str.ADMIN, Role.Str.FORECASTER);
+	private static final Set<String> VERIFY_ROLES = Set.of(Role.Str.ADMIN, Role.Str.FORECASTER);
 
-	private static boolean canPublish(@Nullable Authentication authentication) {
-		if (authentication == null) return false;
-		return !Collections.disjoint(PUBLISH_ROLES, authentication.getRoles());
+	private static boolean mayHandleVerified(Authentication authentication) {
+		return !Collections.disjoint(VERIFY_ROLES, authentication.getRoles());
+	}
+
+	/** The {@code reportStatus} field of {@link Incidents.IncidentSchema}, all other fields are ignored. */
+	@Serdeable
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	record ReportStatusData(@Nullable String reportStatus) {
+	}
+
+	/** Whether the incident data has the verified status, which hands it over to the forecasters, failing closed. */
+	private boolean isVerified(@Nullable Object data) {
+		if (data == null) {
+			return false;
+		}
+		try {
+			ReportStatusData status = objectMapper.readValue(objectMapper.writeValueAsBytes(data), ReportStatusData.class);
+			return status != null && isVerified(status.reportStatus());
+		} catch (IOException e) {
+			logger.warn("Failed to parse report status of incident data", e);
+			return true;
+		}
+	}
+
+	/** Throws 403 if the user may not handle verified incidents but sets the incident to verified. */
+	private void checkReportStatus(Authentication authentication, @Nullable Object data) throws IOException {
+		if (data == null || mayHandleVerified(authentication)) {
+			return;
+		}
+		ReportStatusData status = objectMapper.readValue(objectMapper.writeValueAsBytes(data), ReportStatusData.class);
+		if (status != null && isVerified(status.reportStatus())) {
+			throw new HttpStatusException(HttpStatus.FORBIDDEN, "Only forecasters may verify an incident");
+		}
+	}
+
+	static boolean isVerified(@Nullable String reportStatus) {
+		return Incidents.ReportStatus.Verified.name().equals(reportStatus);
 	}
 
 	/** Throws 403 unless the user is assigned to the given region. */
@@ -191,11 +222,24 @@ public class IncidentService {
 		}
 	}
 
-	/** Loads the incident for a modifying request, checking that the user is assigned to its region. */
+	/** Loads the incident for publishing, checking only that the user is assigned to its region: publishing is allowed in every status. */
 	@NonNull
-	private Incident findForWrite(UUID id, Principal principal) {
+	private Incident findForPublish(UUID id, Authentication authentication) {
 		Incident incident = incidentRepository.findOrThrow(id);
-		checkRegionPermission(principal, incident.getRegion().getId());
+		checkRegionPermission(authentication, incident.getRegion().getId());
+		return incident;
+	}
+
+	/**
+	 * Loads the incident for a modifying request, checking that the user is assigned to its region and,
+	 * unless allowed to handle verified incidents, that the incident is not verified.
+	 */
+	@NonNull
+	private Incident findForWrite(UUID id, Authentication authentication) {
+		Incident incident = findForPublish(id, authentication);
+		if (!mayHandleVerified(authentication) && isVerified(incident.getData())) {
+			throw new HttpStatusException(HttpStatus.FORBIDDEN, "Incident is verified and may only be changed by forecasters");
+		}
 		return incident;
 	}
 
@@ -222,12 +266,13 @@ public class IncidentService {
 	public HttpResponse<Incident> createIncident(
 		@QueryValue("region") String regionId,
 		@Body String body,
-		Principal principal) {
+		Authentication authentication) {
 		try {
 			Object data = objectMapper.readValue(body, Object.class);
+			checkReportStatus(authentication, data);
 			Region region = regionRepository.findById(regionId)
 				.orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "No region with id: " + regionId));
-			checkRegionPermission(principal, region.getId());
+			checkRegionPermission(authentication, region.getId());
 			Incident incident = new Incident();
 			incident.setRegion(region);
 			incident.setData(data);
@@ -242,10 +287,11 @@ public class IncidentService {
 	@Secured({Role.Str.ADMIN, Role.Str.FORECASTER, Role.Str.FOREMAN})
 	@SecurityRequirement(name = AuthenticationService.SECURITY_SCHEME)
 	@Operation(summary = "Update an incident")
-	public Incident updateIncident(@PathVariable UUID id, @Body String body, Principal principal) {
+	public Incident updateIncident(@PathVariable UUID id, @Body String body, Authentication authentication) {
 		try {
 			Object data = objectMapper.readValue(body, Object.class);
-			Incident incident = findForWrite(id, principal);
+			Incident incident = findForWrite(id, authentication);
+			checkReportStatus(authentication, data);
 			incident.setData(data);
 			return incidentRepository.update(incident);
 		} catch (IOException e) {
@@ -257,17 +303,17 @@ public class IncidentService {
 	}
 
 	@Post("/{id}/publish")
-	@Secured({Role.Str.ADMIN, Role.Str.FORECASTER})
+	@Secured({Role.Str.ADMIN, Role.Str.FORECASTER, Role.Str.FOREMAN})
 	@SecurityRequirement(name = AuthenticationService.SECURITY_SCHEME)
 	@Operation(summary = "Publish an incident")
-	public Incident publishIncident(@PathVariable UUID id, @Body String body, Principal principal) {
+	public Incident publishIncident(@PathVariable UUID id, @Body String body, Authentication authentication) {
 		try {
 			Object publicData = objectMapper.readValue(body, Object.class);
 			if (publicData == null) {
 				// otherwise the incident would be published without any public data
 				throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Missing public data");
 			}
-			Incident incident = findForWrite(id, principal);
+			Incident incident = findForPublish(id, authentication);
 			incident.setPublishedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
 			incident.setPublicData(publicData);
 			return incidentRepository.update(incident);
@@ -280,12 +326,12 @@ public class IncidentService {
 	}
 
 	@Delete("/{id}/publish")
-	@Secured({Role.Str.ADMIN, Role.Str.FORECASTER})
+	@Secured({Role.Str.ADMIN, Role.Str.FORECASTER, Role.Str.FOREMAN})
 	@SecurityRequirement(name = AuthenticationService.SECURITY_SCHEME)
 	@Operation(summary = "Unpublish an incident")
-	public Incident unpublishIncident(@PathVariable UUID id, Principal principal) {
+	public Incident unpublishIncident(@PathVariable UUID id, Authentication authentication) {
 		try {
-			Incident incident = findForWrite(id, principal);
+			Incident incident = findForWrite(id, authentication);
 			incident.setPublishedAt(null);
 			incident.setPublicData(null);
 			return incidentRepository.update(incident);
@@ -301,13 +347,7 @@ public class IncidentService {
 	public HttpResponse<Void> deleteIncident(@PathVariable UUID id, Authentication authentication) {
 		try {
 			findForWrite(id, authentication);
-			if (canPublish(authentication)) {
-				incidentRepository.deleteById(id.toString());
-			} else if (incidentRepository.deleteByIdAndPublicDataIsNull(id.toString()) == 0) {
-				// deleting a published incident removes it from the public report, which requires publish permission
-				// (checked atomically in the delete statement to avoid racing with a concurrent publish)
-				throw new HttpStatusException(HttpStatus.FORBIDDEN, "Not allowed to delete a published incident");
-			}
+			incidentRepository.deleteById(id.toString());
 			return HttpResponse.noContent();
 		} finally {
 			publicIncidentsCache.invalidateAll();
@@ -364,11 +404,7 @@ public class IncidentService {
 	@ExecuteOn(TaskExecutors.IO)
 	public HttpResponse<Void> deleteIncidentAttachment(@PathVariable UUID id, @PathVariable UUID attachmentId,
 			Authentication authentication) {
-		Incident incident = findForWrite(id, authentication);
-		// removing a published attachment changes the public report, which requires publish permission
-		if (!canPublish(authentication) && isPublicAttachment(incident, attachmentId, true)) {
-			throw new HttpStatusException(HttpStatus.FORBIDDEN, "Not allowed to delete a published attachment");
-		}
+		findForWrite(id, authentication);
 		Path attachment = getAttachmentPath(id, attachmentId);
 		try {
 			Files.delete(attachment);
@@ -389,8 +425,8 @@ public class IncidentService {
 	public IncidentAttachment uploadIncidentAttachment(
 		@PathVariable UUID id,
 		@Part("file") CompletedFileUpload file,
-		Principal principal) {
-		findForWrite(id, principal);
+		Authentication authentication) {
+		findForWrite(id, authentication);
 		UUID uuid = UUID.randomUUID();
 		try {
 			Path attachment = getAttachmentPath(id, uuid);

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -69,5 +70,24 @@ public class IncidentServiceTest {
 			objectMapper.writeValueAsBytes(publicData), IncidentService.PublicAttachments.class);
 		assertTrue(parsed.attachments().stream()
 			.anyMatch(a -> PUBLIC_ATTACHMENT.equals(a.id()) && Boolean.TRUE.equals(a.isPublic())));
+	}
+
+	@Test
+	public void parsesReportStatusAndIgnoresOtherFields() throws IOException {
+		IncidentService.ReportStatusData status = objectMapper.readValue(
+			"{\"reportStatus\": \"InReview\", \"incidentLede\": {\"de\": \"Lawinenunfall\"}}",
+			IncidentService.ReportStatusData.class);
+		assertEquals("InReview", status.reportStatus());
+		assertNull(objectMapper.readValue("{}", IncidentService.ReportStatusData.class).reportStatus());
+	}
+
+	/** Verified reports are handed over from the FOREMAN to the forecasters. */
+	@Test
+	public void verifiedStatus() {
+		assertTrue(IncidentService.isVerified("Verified"));
+		assertFalse(IncidentService.isVerified("InReview"));
+		assertFalse(IncidentService.isVerified("Draft"));
+		assertFalse(IncidentService.isVerified("Incomplete"));
+		assertFalse(IncidentService.isVerified(null));
 	}
 }
