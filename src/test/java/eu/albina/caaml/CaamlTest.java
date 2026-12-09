@@ -14,8 +14,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import eu.albina.AvalancheBulletinTestUtils;
@@ -198,6 +200,19 @@ public class CaamlTest {
 	@Test
 	public void toCAAMLv6_h() throws Exception {
 		toCAAMLv6("2026-04-13.json", "2026-04-13.caaml.v6.json", "2026-04-10.json", "2026-04-11.json", "2026-04-12.json");
+	}
+
+	@Test
+	public void toCAAMLv6_subdivision() throws Exception {
+		AvalancheReport avalancheReport = getAvalancheReport("2026-04-12.json");
+		Set<CaamlCustomData> customData = EnumSet.of(CaamlCustomData.SLF_SUBDIVISION);
+		String json = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6_JSON, customData);
+		Assertions.assertTrue(json.matches("(?s).*\\{\"CH\":\\{\"subdivision\":\"(minus|neutral|plus)\"}}.*"), json);
+		CaamlValidator.validateCaamlBulletin(json, CaamlVersion.V6_JSON);
+		String xml = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6, customData);
+		Assertions.assertTrue(xml.contains("<subdivision>"), xml);
+		CaamlValidator.validateCaamlBulletin(xml, CaamlVersion.V6);
+		Assertions.assertFalse(caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6_JSON).contains("subdivision"));
 	}
 
 	@Test

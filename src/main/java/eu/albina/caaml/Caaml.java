@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import eu.albina.model.AvalancheReport;
 
@@ -36,7 +37,11 @@ public class Caaml {
 	}
 
 	public String createCaaml(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang, CaamlVersion version) {
-		Caaml6 caaml6 = new Caaml6(avalancheReport, previousReports, lang);
+		return createCaaml(avalancheReport, previousReports, lang, version, Set.of());
+	}
+
+	public String createCaaml(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang, CaamlVersion version, Set<CaamlCustomData> customData) {
+		Caaml6 caaml6 = new Caaml6(avalancheReport, previousReports, lang, customData);
 		if (version == CaamlVersion.V6_JSON) {
 			return caaml6.createJSON();
 		} else {

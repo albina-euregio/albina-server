@@ -1,8 +1,10 @@
 package eu.albina.caaml;
 
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -24,9 +26,14 @@ import eu.albina.model.AvalancheProblem;
 import eu.albina.model.AvalancheReport;
 import eu.albina.model.EawsMatrixInformation;
 import eu.albina.model.enumerations.DangerRating;
+import eu.albina.model.enumerations.DangerRatingModificator;
 import eu.albina.model.enumerations.LanguageCode;
 
-public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang) {
+public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang, Set<CaamlCustomData> customData) {
+
+	public Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang) {
+		this(avalancheReport, previousReports, lang, Set.of());
+	}
 
 	public String createJSON() {
 		try {
@@ -121,7 +128,11 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 				images.isEmpty() ? null : images),
 			new AvalancheBulletinCustomData.LwdTyrol(dangerPatterns)
 		));
-		bulletin.setDangerRatings(getDangerRatings(avalancheBulletin).toList());
+		List<org.caaml.v6.DangerRating> dangerRatings = getDangerRatings(avalancheBulletin).toList();
+		if (customData.contains(CaamlCustomData.SLF_SUBDIVISION)) {
+			dangerRatings.forEach(r -> setSubdivision(avalancheBulletin, r));
+		}
+		bulletin.setDangerRatings(dangerRatings);
 		bulletin.setHighlights(avalancheBulletin.getHighlightsIn(lang).orElse(null));
 		bulletin.setLang(lang.name());
 		bulletin.setMetaData(null);
@@ -151,6 +162,29 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 				getDangerRating(avalancheBulletin, daytime, daytime.dangerRating(false)),
 				getDangerRating(avalancheBulletin, daytime, daytime.dangerRating(true))))
 			.distinct();
+	}
+
+	/**
+	 * Sets the subdivision of the given danger rating to the highest danger rating modificator
+	 * of all avalanche problems of the corresponding daytime having the same danger rating.
+	 */
+	private static void setSubdivision(AvalancheBulletin avalancheBulletin, org.caaml.v6.DangerRating rating) {
+		AvalancheBulletinDaytimeDescription daytime = rating.getValidTimePeriod() == ValidTimePeriod.later
+			? avalancheBulletin.getAfternoon()
+			: avalancheBulletin.getForenoon();
+		if (daytime == null || rating.getMainValue() == null) {
+			return;
+		}
+		daytime.getAvalancheProblems().stream()
+			.filter(Objects::nonNull)
+			.map(AvalancheProblem::getEawsMatrixInformation)
+			.filter(Objects::nonNull)
+			.filter(m -> m.getDangerRating() != null && getMainValue(m.getDangerRating()) == rating.getMainValue())
+			.map(EawsMatrixInformation::getDangerRatingModificator)
+			.filter(m -> m != null && m != DangerRatingModificator.none)
+			.max(Comparator.naturalOrder())
+			.map(m -> m == DangerRatingModificator.equal ? "neutral" : m.name())
+			.ifPresent(subdivision -> rating.setCustomData(new DangerRatingCustomData(new DangerRatingCustomData.CH(subdivision))));
 	}
 
 	private static AvalancheBulletinCustomData.BulletinPhoto toCaamlBulletinPhoto(AvalancheBulletinPhoto photo) {
