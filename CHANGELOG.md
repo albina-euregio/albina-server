@@ -2,6 +2,41 @@
 
 <!-- Update using `git-cliff -u -p CHANGELOG.md -t <TAG>` before creating new tag <TAG> with git. -->
 
+## [9.5.0] - 2026-12-10
+
+### 🚀 Features
+
+- *(incidents)* Role FOREMAN may create, publish and delete incidents
+
+## [9.4.4] - 2026-12-02
+
+### 🐛 Bug Fixes
+
+- *(bulletin)* Reset photo ids when creating a bulletin
+
+## [9.4.3] - 2026-11-30
+
+### 🚀 Features
+
+- *(PdfUtil)* Compact layout: first page with an overview of all bulletins, no page break between bulletins
+
+### 🐛 Bug Fixes
+
+- *(caaml/v6)* Tendency progression: order danger ratings by severity, include cross-border bulletins
+- *(blog)* Use `date_gmt` for WordPress search results
+
+## [9.4.2] - 2026-11-25
+
+### 🐛 Bug Fixes
+
+- *(blog)* Fix serialization of Blogger posts
+
+## [9.4.1] - 2026-11-24
+
+### 🚀 Features
+
+- *(i18n)* Update translations
+
 ## [9.4.0] - 2026-11-23
 
 ### ⚠️ Upgrade notes
