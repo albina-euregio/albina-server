@@ -84,14 +84,14 @@
     <region regionID="ES-AR-06">
       <name>Collarada-Telera</name>
     </region>
-    <region regionID="ES-AR-09">
-      <name>Tendeñera-Cotefablo</name>
-    </region>
     <region regionID="ES-AR-07">
       <name>La Sarra-Respomuso</name>
     </region>
     <region regionID="ES-AR-08">
       <name>Balneario de Panticosa-Bachimaña</name>
+    </region>
+    <region regionID="ES-AR-09">
+      <name>Tendeñera-Cotefablo</name>
     </region>
     <region regionID="ES-AR-13">
       <name>Bielsa South-Gistaín</name>

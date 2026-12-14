@@ -3,6 +3,7 @@ package eu.albina.caaml;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -108,7 +109,9 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 					.map(org.caaml.v6.DangerRating::getMainValue)
 					.max(org.caaml.v6.DangerRatingValue.BY_SEVERITY)
 					.orElse(null)
-				).toList()
+				).toList(),
+				(a, b) -> a,
+				TreeMap::new
 			))
 		);
 		bulletin.setCustomData(new AvalancheBulletinCustomData(
@@ -124,6 +127,7 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 		bulletin.setMetaData(null);
 		bulletin.setPublicationTime(avalancheBulletin.getPublicationDate().toInstant().truncatedTo(ChronoUnit.SECONDS));
 		bulletin.setRegions(avalancheBulletin.getPublishedRegions().stream()
+			.sorted()
 			.map(id -> new org.caaml.v6.Region(id, lang.getRegionName(id)))
 			.toList());
 		bulletin.setSnowpackStructure(org.caaml.v6.Texts.of(avalancheBulletin.getSnowpackStructureHighlightsIn(lang), avalancheBulletin.getSnowpackStructureCommentIn(lang)));
@@ -165,7 +169,7 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 			return null;
 		}
 		final org.caaml.v6.AvalancheProblem result = new org.caaml.v6.AvalancheProblem();
-		result.setAspects(p.getAspects().stream().map(a -> org.caaml.v6.Aspect.forValue(a.name())).toList());
+		result.setAspects(p.getAspects().stream().sorted().map(a -> org.caaml.v6.Aspect.forValue(a.name())).toList());
 		result.setProblemType(AvalancheProblemType.forValue(p.getAvalancheProblem().toString()));
 		final String lowerBound = p.getElevationLow() > 0 ? Integer.toString(p.getElevationLow()) : p.getTreelineLow() ? "treeline" : null;
 		final String upperBound = p.getElevationHigh() > 0 ? Integer.toString(p.getElevationHigh()) : p.getTreelineHigh() ? "treeline" : null;

@@ -6,15 +6,6 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="IT-32-BZ-07">
-      <name>Texel Mountains</name>
-    </region>
-    <region regionID="IT-32-BZ-11">
-      <name>Durreck Range</name>
-    </region>
-    <region regionID="IT-32-BZ-12">
-      <name>Rieserferner Mountains</name>
-    </region>
     <region regionID="IT-32-BZ-01">
       <name>Val Müstair Alps</name>
     </region>
@@ -29,6 +20,15 @@
     </region>
     <region regionID="IT-32-BZ-05">
       <name>Southern Zillertal Alps and High Tauern</name>
+    </region>
+    <region regionID="IT-32-BZ-07">
+      <name>Texel Mountains</name>
+    </region>
+    <region regionID="IT-32-BZ-11">
+      <name>Durreck Range</name>
+    </region>
+    <region regionID="IT-32-BZ-12">
+      <name>Rieserferner Mountains</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -51,14 +51,14 @@
     <avalancheProblem>
       <problemType>new_snow</problemType>
       <elevation uom="m"/>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>earlier</validTimePeriod>
       <customData>
         <ALBINA>
@@ -69,14 +69,14 @@
     <avalancheProblem>
       <problemType>wind_slab</problemType>
       <elevation uom="m"/>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>earlier</validTimePeriod>
       <customData>
         <ALBINA>
@@ -89,11 +89,11 @@
       <elevation uom="m">
         <upperBound>2800</upperBound>
       </elevation>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
       <validTimePeriod>later</validTimePeriod>
       <customData>
         <ALBINA>
@@ -159,12 +159,12 @@
       <elevation uom="m">
         <lowerBound>treeline</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -201,11 +201,11 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="IT-32-TN-02">
-      <name>Southern Adamello</name>
-    </region>
     <region regionID="IT-32-TN-01">
       <name>Adamello - Presanella</name>
+    </region>
+    <region regionID="IT-32-TN-02">
+      <name>Southern Adamello</name>
     </region>
     <region regionID="IT-32-TN-04">
       <name>Northern Brenta - Peller</name>
@@ -232,14 +232,14 @@
       <elevation uom="m">
         <lowerBound>2300</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -252,11 +252,11 @@
       <elevation uom="m">
         <lowerBound>2000</lowerBound>
       </elevation>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>N</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -293,6 +293,33 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="AT-07-01">
+      <name>Allgäu Alps East</name>
+    </region>
+    <region regionID="AT-07-02">
+      <name>Eastern Lechtal Alps - Ammergau Alps</name>
+    </region>
+    <region regionID="AT-07-03">
+      <name>Mieming Mountains</name>
+    </region>
+    <region regionID="AT-07-04">
+      <name>Karwendel Mountains</name>
+    </region>
+    <region regionID="AT-07-05">
+      <name>Brandenberg Alps</name>
+    </region>
+    <region regionID="AT-07-06">
+      <name>Kaiser Mountains - Waidring Alps</name>
+    </region>
+    <region regionID="AT-07-07">
+      <name>Lechtal Alps West</name>
+    </region>
+    <region regionID="AT-07-08">
+      <name>Lechtal Alps Central</name>
+    </region>
+    <region regionID="AT-07-09">
+      <name>Grieskogel Mountains</name>
+    </region>
     <region regionID="AT-07-10">
       <name>Verwall Mountains Central</name>
     </region>
@@ -335,38 +362,11 @@
     <region regionID="AT-07-23">
       <name>Northern Zillertal Alps</name>
     </region>
-    <region regionID="AT-07-01">
-      <name>Allgäu Alps East</name>
-    </region>
     <region regionID="AT-07-24">
       <name>Venediger Group South</name>
     </region>
-    <region regionID="AT-07-02">
-      <name>Eastern Lechtal Alps - Ammergau Alps</name>
-    </region>
-    <region regionID="AT-07-03">
-      <name>Mieming Mountains</name>
-    </region>
-    <region regionID="AT-07-04">
-      <name>Karwendel Mountains</name>
-    </region>
     <region regionID="AT-07-26">
       <name>Glockner Group</name>
-    </region>
-    <region regionID="AT-07-05">
-      <name>Brandenberg Alps</name>
-    </region>
-    <region regionID="AT-07-06">
-      <name>Kaiser Mountains - Waidring Alps</name>
-    </region>
-    <region regionID="AT-07-07">
-      <name>Lechtal Alps West</name>
-    </region>
-    <region regionID="AT-07-08">
-      <name>Lechtal Alps Central</name>
-    </region>
-    <region regionID="AT-07-09">
-      <name>Grieskogel Mountains</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -387,14 +387,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -407,14 +407,14 @@
       <elevation uom="m">
         <upperBound>2400</upperBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -476,10 +476,10 @@
       <elevation uom="m">
         <lowerBound>2000</lowerBound>
       </elevation>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
       <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -546,14 +546,14 @@
       <elevation uom="m">
         <lowerBound>treeline</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -590,6 +590,12 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="IT-32-TN-07">
+      <name>Northern Lagorai</name>
+    </region>
+    <region regionID="IT-32-TN-09">
+      <name>Latemar</name>
+    </region>
     <region regionID="IT-32-TN-13">
       <name>Primiero - Pale di S. Martino</name>
     </region>
@@ -598,12 +604,6 @@
     </region>
     <region regionID="IT-32-TN-19">
       <name>Sole, Pejo and Rabbi</name>
-    </region>
-    <region regionID="IT-32-TN-07">
-      <name>Northern Lagorai</name>
-    </region>
-    <region regionID="IT-32-TN-09">
-      <name>Latemar</name>
     </region>
     <region regionID="IT-32-TN-20">
       <name>Maddalene</name>
@@ -627,14 +627,14 @@
       <elevation uom="m">
         <lowerBound>2200</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -647,11 +647,11 @@
       <elevation uom="m">
         <lowerBound>2000</lowerBound>
       </elevation>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>N</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -688,20 +688,8 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="IT-32-TN-12">
-      <name>Prealps</name>
-    </region>
-    <region regionID="IT-32-TN-15">
-      <name>Cembra Valley</name>
-    </region>
     <region regionID="IT-32-TN-03">
       <name>Bondone and Stivo</name>
-    </region>
-    <region regionID="IT-32-TN-14">
-      <name>Vallarsa</name>
-    </region>
-    <region regionID="IT-32-TN-17">
-      <name>Western Nonsberg Alps</name>
     </region>
     <region regionID="IT-32-TN-06">
       <name>Folgaria - Lavarone</name>
@@ -709,14 +697,26 @@
     <region regionID="IT-32-TN-08">
       <name>Southern Lagorai</name>
     </region>
-    <region regionID="IT-32-TN-18">
-      <name>Ledro Valley</name>
+    <region regionID="IT-32-TN-10">
+      <name>Marzola - Valsugana</name>
     </region>
     <region regionID="IT-32-TN-11">
       <name>Paganella</name>
     </region>
-    <region regionID="IT-32-TN-10">
-      <name>Marzola - Valsugana</name>
+    <region regionID="IT-32-TN-12">
+      <name>Prealps</name>
+    </region>
+    <region regionID="IT-32-TN-14">
+      <name>Vallarsa</name>
+    </region>
+    <region regionID="IT-32-TN-15">
+      <name>Cembra Valley</name>
+    </region>
+    <region regionID="IT-32-TN-17">
+      <name>Western Nonsberg Alps</name>
+    </region>
+    <region regionID="IT-32-TN-18">
+      <name>Ledro Valley</name>
     </region>
     <region regionID="IT-32-TN-21">
       <name>Pine' - Mocheni Valley</name>
@@ -730,11 +730,11 @@
       <elevation uom="m">
         <lowerBound>2200</lowerBound>
       </elevation>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>N</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -771,6 +771,9 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="IT-32-BZ-06">
+      <name>Saldurn-Mastaun Ridge</name>
+    </region>
     <region regionID="IT-32-BZ-09">
       <name>Pfunderer Mountains West</name>
     </region>
@@ -779,9 +782,6 @@
     </region>
     <region regionID="IT-32-BZ-13">
       <name>Deferegger Alps West</name>
-    </region>
-    <region regionID="IT-32-BZ-06">
-      <name>Saldurn-Mastaun Ridge</name>
     </region>
     <dangerRating>
       <mainValue>moderate</mainValue>
@@ -802,14 +802,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -822,14 +822,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -866,14 +866,14 @@
       <endTime>2019-01-16T16:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="AT-07-25">
+      <name>Lasörling Group</name>
+    </region>
     <region regionID="AT-07-27">
       <name>Deferegger Alps East</name>
     </region>
     <region regionID="AT-07-28">
       <name>Schober Group West</name>
-    </region>
-    <region regionID="AT-07-25">
-      <name>Lasörling Group</name>
     </region>
     <dangerRating>
       <mainValue>moderate</mainValue>
@@ -894,14 +894,14 @@
       <elevation uom="m">
         <lowerBound>treeline</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -914,14 +914,14 @@
       <elevation uom="m">
         <lowerBound>treeline</lowerBound>
       </elevation>
+      <aspect>N</aspect>
+      <aspect>NE</aspect>
+      <aspect>E</aspect>
+      <aspect>SE</aspect>
       <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>NE</aspect>
-      <aspect>SE</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>
@@ -976,11 +976,11 @@
       <elevation uom="m">
         <lowerBound>2200</lowerBound>
       </elevation>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>N</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <customData>
         <ALBINA>

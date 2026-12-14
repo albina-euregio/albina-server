@@ -6,26 +6,26 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-23-02">
-      <name>Zillertal Alps Northwest</name>
-    </region>
-    <region regionID="AT-07-23-01">
-      <name>Zillertal Alps Northeast</name>
-    </region>
     <region regionID="AT-07-20">
       <name>Weißkugel Group</name>
     </region>
     <region regionID="AT-07-21">
       <name>Gurgler Group</name>
     </region>
-    <region regionID="AT-07-26-01">
-      <name>Glockner Group South</name>
-    </region>
     <region regionID="AT-07-22">
       <name>Stubai Alps Central</name>
     </region>
+    <region regionID="AT-07-23-01">
+      <name>Zillertal Alps Northeast</name>
+    </region>
+    <region regionID="AT-07-23-02">
+      <name>Zillertal Alps Northwest</name>
+    </region>
     <region regionID="AT-07-24">
       <name>Venediger Group South</name>
+    </region>
+    <region regionID="AT-07-26-01">
+      <name>Glockner Group South</name>
     </region>
     <dangerRating>
       <mainValue>high</mainValue>
@@ -46,11 +46,11 @@
       <elevation uom="m">
         <upperBound>2500</upperBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>many</frequency>
@@ -67,11 +67,11 @@
       <elevation uom="m">
         <lowerBound>2500</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -88,9 +88,9 @@
       <elevation uom="m">
         <lowerBound>2800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -128,27 +128,27 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <AT-07-23-02>considerable</AT-07-23-02>
-            <AT-07-23-02>considerable</AT-07-23-02>
-            <AT-07-23-02>considerable</AT-07-23-02>
-            <AT-07-23-01>considerable</AT-07-23-01>
-            <AT-07-23-01>considerable</AT-07-23-01>
-            <AT-07-23-01>considerable</AT-07-23-01>
             <AT-07-20>considerable</AT-07-20>
             <AT-07-20>considerable</AT-07-20>
             <AT-07-20>considerable</AT-07-20>
             <AT-07-21>considerable</AT-07-21>
             <AT-07-21>considerable</AT-07-21>
             <AT-07-21>considerable</AT-07-21>
-            <AT-07-26-01>considerable</AT-07-26-01>
-            <AT-07-26-01>considerable</AT-07-26-01>
-            <AT-07-26-01>considerable</AT-07-26-01>
             <AT-07-22>considerable</AT-07-22>
             <AT-07-22>considerable</AT-07-22>
             <AT-07-22>considerable</AT-07-22>
+            <AT-07-23-01>considerable</AT-07-23-01>
+            <AT-07-23-01>considerable</AT-07-23-01>
+            <AT-07-23-01>considerable</AT-07-23-01>
+            <AT-07-23-02>considerable</AT-07-23-02>
+            <AT-07-23-02>considerable</AT-07-23-02>
+            <AT-07-23-02>considerable</AT-07-23-02>
             <AT-07-24>considerable</AT-07-24>
             <AT-07-24>considerable</AT-07-24>
             <AT-07-24>considerable</AT-07-24>
+            <AT-07-26-01>considerable</AT-07-26-01>
+            <AT-07-26-01>considerable</AT-07-26-01>
+            <AT-07-26-01>considerable</AT-07-26-01>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -165,23 +165,44 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-27">
-      <name>Deferegger Alps East</name>
-    </region>
     <region regionID="AT-07-19">
       <name>Glockturm Group</name>
     </region>
     <region regionID="AT-07-25">
       <name>Lasörling Group</name>
     </region>
-    <region regionID="IT-32-BZ-18-02">
-      <name>Gröden Dolomites</name>
+    <region regionID="AT-07-27">
+      <name>Deferegger Alps East</name>
     </region>
-    <region regionID="IT-32-BZ-18-01">
-      <name>Lüsner Mountains</name>
+    <region regionID="IT-32-BZ-01-01">
+      <name>Sesvenna Group North</name>
     </region>
-    <region regionID="IT-32-BZ-20">
-      <name>Sexten Dolomites</name>
+    <region regionID="IT-32-BZ-01-02">
+      <name>Sesvenna Group South</name>
+    </region>
+    <region regionID="IT-32-BZ-02-01">
+      <name>Langtaufers</name>
+    </region>
+    <region regionID="IT-32-BZ-02-02">
+      <name>Planeil Mountains</name>
+    </region>
+    <region regionID="IT-32-BZ-05-01">
+      <name>Pfitsch</name>
+    </region>
+    <region regionID="IT-32-BZ-05-02">
+      <name>Zillertal Alps South</name>
+    </region>
+    <region regionID="IT-32-BZ-05-03">
+      <name>Upper Ahr Valley</name>
+    </region>
+    <region regionID="IT-32-BZ-08-01">
+      <name>Hirzer Range</name>
+    </region>
+    <region regionID="IT-32-BZ-08-02">
+      <name>Mount Saint Jakob Range</name>
+    </region>
+    <region regionID="IT-32-BZ-09">
+      <name>Pfunderer Mountains West</name>
     </region>
     <region regionID="IT-32-BZ-10">
       <name>Pfunderer Mountains East</name>
@@ -189,44 +210,23 @@
     <region regionID="IT-32-BZ-11">
       <name>Durreck Range</name>
     </region>
-    <region regionID="IT-32-BZ-02-01">
-      <name>Langtaufers</name>
-    </region>
-    <region regionID="IT-32-BZ-05-03">
-      <name>Upper Ahr Valley</name>
-    </region>
     <region regionID="IT-32-BZ-12">
       <name>Rieserferner Mountains</name>
-    </region>
-    <region regionID="IT-32-BZ-05-02">
-      <name>Zillertal Alps South</name>
     </region>
     <region regionID="IT-32-BZ-13">
       <name>Deferegger Alps West</name>
     </region>
-    <region regionID="IT-32-BZ-05-01">
-      <name>Pfitsch</name>
+    <region regionID="IT-32-BZ-18-01">
+      <name>Lüsner Mountains</name>
     </region>
-    <region regionID="IT-32-BZ-01-02">
-      <name>Sesvenna Group South</name>
-    </region>
-    <region regionID="IT-32-BZ-01-01">
-      <name>Sesvenna Group North</name>
-    </region>
-    <region regionID="IT-32-BZ-02-02">
-      <name>Planeil Mountains</name>
-    </region>
-    <region regionID="IT-32-BZ-08-01">
-      <name>Hirzer Range</name>
+    <region regionID="IT-32-BZ-18-02">
+      <name>Gröden Dolomites</name>
     </region>
     <region regionID="IT-32-BZ-19">
       <name>Prags Dolomites</name>
     </region>
-    <region regionID="IT-32-BZ-09">
-      <name>Pfunderer Mountains West</name>
-    </region>
-    <region regionID="IT-32-BZ-08-02">
-      <name>Mount Saint Jakob Range</name>
+    <region regionID="IT-32-BZ-20">
+      <name>Sexten Dolomites</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -247,11 +247,11 @@
       <elevation uom="m">
         <upperBound>2800</upperBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>some</frequency>
@@ -268,11 +268,11 @@
       <elevation uom="m">
         <lowerBound>2500</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>few</frequency>
@@ -309,69 +309,69 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
-            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
-            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
-            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
-            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
-            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
-            <IT-32-BZ-20>moderate</IT-32-BZ-20>
-            <IT-32-BZ-20>moderate</IT-32-BZ-20>
-            <IT-32-BZ-20>moderate</IT-32-BZ-20>
+            <AT-07-19>considerable</AT-07-19>
+            <AT-07-19>considerable</AT-07-19>
+            <AT-07-19>considerable</AT-07-19>
+            <AT-07-25>considerable</AT-07-25>
+            <AT-07-25>considerable</AT-07-25>
+            <AT-07-25>considerable</AT-07-25>
+            <AT-07-27>considerable</AT-07-27>
+            <AT-07-27>considerable</AT-07-27>
+            <AT-07-27>considerable</AT-07-27>
+            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
+            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
+            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
+            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
+            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
+            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
+            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
+            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
+            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
+            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
+            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
+            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
+            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
+            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
+            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
+            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
+            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
+            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
+            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
+            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
+            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
+            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
+            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
+            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
+            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
+            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
+            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
+            <IT-32-BZ-09>moderate</IT-32-BZ-09>
+            <IT-32-BZ-09>moderate</IT-32-BZ-09>
+            <IT-32-BZ-09>moderate</IT-32-BZ-09>
             <IT-32-BZ-10>moderate</IT-32-BZ-10>
             <IT-32-BZ-10>moderate</IT-32-BZ-10>
             <IT-32-BZ-10>moderate</IT-32-BZ-10>
             <IT-32-BZ-11>considerable</IT-32-BZ-11>
             <IT-32-BZ-11>considerable</IT-32-BZ-11>
             <IT-32-BZ-11>considerable</IT-32-BZ-11>
-            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
-            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
-            <IT-32-BZ-02-01>considerable</IT-32-BZ-02-01>
-            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
-            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
-            <IT-32-BZ-05-03>considerable</IT-32-BZ-05-03>
             <IT-32-BZ-12>considerable</IT-32-BZ-12>
             <IT-32-BZ-12>considerable</IT-32-BZ-12>
             <IT-32-BZ-12>considerable</IT-32-BZ-12>
-            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
-            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
-            <IT-32-BZ-05-02>considerable</IT-32-BZ-05-02>
             <IT-32-BZ-13>considerable</IT-32-BZ-13>
             <IT-32-BZ-13>considerable</IT-32-BZ-13>
             <IT-32-BZ-13>moderate</IT-32-BZ-13>
-            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
-            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
-            <IT-32-BZ-05-01>considerable</IT-32-BZ-05-01>
-            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
-            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
-            <IT-32-BZ-01-02>considerable</IT-32-BZ-01-02>
-            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
-            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
-            <IT-32-BZ-01-01>considerable</IT-32-BZ-01-01>
-            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
-            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
-            <IT-32-BZ-02-02>considerable</IT-32-BZ-02-02>
-            <AT-07-25>considerable</AT-07-25>
-            <AT-07-25>considerable</AT-07-25>
-            <AT-07-25>considerable</AT-07-25>
-            <AT-07-27>considerable</AT-07-27>
-            <AT-07-27>considerable</AT-07-27>
-            <AT-07-27>considerable</AT-07-27>
-            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
-            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
-            <IT-32-BZ-08-01>moderate</IT-32-BZ-08-01>
+            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
+            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
+            <IT-32-BZ-18-01>moderate</IT-32-BZ-18-01>
+            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
+            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
+            <IT-32-BZ-18-02>moderate</IT-32-BZ-18-02>
             <IT-32-BZ-19>moderate</IT-32-BZ-19>
             <IT-32-BZ-19>moderate</IT-32-BZ-19>
             <IT-32-BZ-19>moderate</IT-32-BZ-19>
-            <IT-32-BZ-09>moderate</IT-32-BZ-09>
-            <IT-32-BZ-09>moderate</IT-32-BZ-09>
-            <IT-32-BZ-09>moderate</IT-32-BZ-09>
-            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
-            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
-            <IT-32-BZ-08-02>moderate</IT-32-BZ-08-02>
-            <AT-07-19>considerable</AT-07-19>
-            <AT-07-19>considerable</AT-07-19>
-            <AT-07-19>considerable</AT-07-19>
+            <IT-32-BZ-20>moderate</IT-32-BZ-20>
+            <IT-32-BZ-20>moderate</IT-32-BZ-20>
+            <IT-32-BZ-20>moderate</IT-32-BZ-20>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -388,29 +388,29 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="IT-32-BZ-03">
+      <name>Schnals Ridge</name>
+    </region>
+    <region regionID="IT-32-BZ-04-01">
+      <name>Stubai Alps South</name>
+    </region>
+    <region regionID="IT-32-BZ-04-02">
+      <name>Ratschings</name>
+    </region>
+    <region regionID="IT-32-BZ-06">
+      <name>Saldurn-Mastaun Ridge</name>
+    </region>
     <region regionID="IT-32-BZ-07-01">
       <name>Upper Passeier Valley</name>
     </region>
     <region regionID="IT-32-BZ-07-02">
       <name>Texel Mountains</name>
     </region>
-    <region regionID="IT-32-BZ-04-02">
-      <name>Ratschings</name>
-    </region>
-    <region regionID="IT-32-BZ-04-01">
-      <name>Stubai Alps South</name>
-    </region>
     <region regionID="IT-32-BZ-14">
       <name>Ortler Range</name>
     </region>
-    <region regionID="IT-32-BZ-03">
-      <name>Schnals Ridge</name>
-    </region>
     <region regionID="IT-32-BZ-15">
       <name>Ulten Valley</name>
-    </region>
-    <region regionID="IT-32-BZ-06">
-      <name>Saldurn-Mastaun Ridge</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -431,11 +431,11 @@
       <elevation uom="m">
         <upperBound>2800</upperBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>some</frequency>
@@ -452,9 +452,9 @@
       <elevation uom="m">
         <lowerBound>2800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -471,11 +471,11 @@
       <elevation uom="m">
         <lowerBound>2500</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>few</frequency>
@@ -513,30 +513,30 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
-            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
-            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
-            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
-            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
-            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
+            <IT-32-BZ-03>considerable</IT-32-BZ-03>
+            <IT-32-BZ-03>considerable</IT-32-BZ-03>
+            <IT-32-BZ-03>considerable</IT-32-BZ-03>
+            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
+            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
+            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
             <IT-32-BZ-04-02>considerable</IT-32-BZ-04-02>
             <IT-32-BZ-04-02>considerable</IT-32-BZ-04-02>
             <IT-32-BZ-04-02>moderate</IT-32-BZ-04-02>
-            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
-            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
-            <IT-32-BZ-04-01>considerable</IT-32-BZ-04-01>
-            <IT-32-BZ-14>considerable</IT-32-BZ-14>
-            <IT-32-BZ-14>considerable</IT-32-BZ-14>
-            <IT-32-BZ-14>considerable</IT-32-BZ-14>
-            <IT-32-BZ-03>considerable</IT-32-BZ-03>
-            <IT-32-BZ-03>considerable</IT-32-BZ-03>
-            <IT-32-BZ-03>considerable</IT-32-BZ-03>
-            <IT-32-BZ-15>moderate</IT-32-BZ-15>
-            <IT-32-BZ-15>moderate</IT-32-BZ-15>
-            <IT-32-BZ-15>moderate</IT-32-BZ-15>
             <IT-32-BZ-06>considerable</IT-32-BZ-06>
             <IT-32-BZ-06>considerable</IT-32-BZ-06>
             <IT-32-BZ-06>considerable</IT-32-BZ-06>
+            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
+            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
+            <IT-32-BZ-07-01>considerable</IT-32-BZ-07-01>
+            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
+            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
+            <IT-32-BZ-07-02>moderate</IT-32-BZ-07-02>
+            <IT-32-BZ-14>considerable</IT-32-BZ-14>
+            <IT-32-BZ-14>considerable</IT-32-BZ-14>
+            <IT-32-BZ-14>considerable</IT-32-BZ-14>
+            <IT-32-BZ-15>moderate</IT-32-BZ-15>
+            <IT-32-BZ-15>moderate</IT-32-BZ-15>
+            <IT-32-BZ-15>moderate</IT-32-BZ-15>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -553,11 +553,11 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="IT-32-TN-02">
-      <name>Southern Adamello</name>
-    </region>
     <region regionID="IT-32-TN-01">
       <name>Adamello - Presanella</name>
+    </region>
+    <region regionID="IT-32-TN-02">
+      <name>Southern Adamello</name>
     </region>
     <region regionID="IT-32-TN-04">
       <name>Northern Brenta - Peller</name>
@@ -590,14 +590,14 @@
       <elevation uom="m">
         <upperBound>2200</upperBound>
       </elevation>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>some</frequency>
@@ -614,14 +614,14 @@
       <elevation uom="m">
         <lowerBound>2200</lowerBound>
       </elevation>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -658,12 +658,12 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <IT-32-TN-02>moderate</IT-32-TN-02>
-            <IT-32-TN-02>moderate</IT-32-TN-02>
-            <IT-32-TN-02>moderate</IT-32-TN-02>
             <IT-32-TN-01>moderate</IT-32-TN-01>
             <IT-32-TN-01>moderate</IT-32-TN-01>
             <IT-32-TN-01>moderate</IT-32-TN-01>
+            <IT-32-TN-02>moderate</IT-32-TN-02>
+            <IT-32-TN-02>moderate</IT-32-TN-02>
+            <IT-32-TN-02>moderate</IT-32-TN-02>
             <IT-32-TN-04>moderate</IT-32-TN-04>
             <IT-32-TN-04>moderate</IT-32-TN-04>
             <IT-32-TN-04>moderate</IT-32-TN-04>
@@ -692,38 +692,17 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-02-02">
-      <name>Lechtal Alps East</name>
-    </region>
-    <region regionID="AT-07-14-01">
-      <name>Kauner Ridge</name>
-    </region>
-    <region regionID="AT-07-10">
-      <name>Verwall Mountains Central</name>
-    </region>
-    <region regionID="AT-07-17-01">
-      <name>Kitzbühel Alps Wildschönau</name>
-    </region>
-    <region regionID="AT-07-11">
-      <name>Verwall Mountains East</name>
-    </region>
     <region regionID="AT-07-01">
       <name>Allgäu Alps East</name>
     </region>
-    <region regionID="AT-07-12">
-      <name>Silvretta East</name>
-    </region>
-    <region regionID="AT-07-13">
-      <name>Samnaun Mountains</name>
+    <region regionID="AT-07-02-02">
+      <name>Lechtal Alps East</name>
     </region>
     <region regionID="AT-07-03">
       <name>Mieming Mountains</name>
     </region>
-    <region regionID="AT-07-15">
-      <name>Tuxer Alps West</name>
-    </region>
-    <region regionID="AT-07-16">
-      <name>Tuxer Alps East</name>
+    <region regionID="AT-07-04-01">
+      <name>Karwendel Mountains West</name>
     </region>
     <region regionID="AT-07-07">
       <name>Lechtal Alps West</name>
@@ -731,14 +710,23 @@
     <region regionID="AT-07-08">
       <name>Lechtal Alps Central</name>
     </region>
-    <region regionID="AT-07-14-04">
-      <name>Kalkkögel</name>
-    </region>
     <region regionID="AT-07-09">
       <name>Grieskogel Mountains</name>
     </region>
-    <region regionID="AT-07-14-05">
-      <name>Serles Ridge</name>
+    <region regionID="AT-07-10">
+      <name>Verwall Mountains Central</name>
+    </region>
+    <region regionID="AT-07-11">
+      <name>Verwall Mountains East</name>
+    </region>
+    <region regionID="AT-07-12">
+      <name>Silvretta East</name>
+    </region>
+    <region regionID="AT-07-13">
+      <name>Samnaun Mountains</name>
+    </region>
+    <region regionID="AT-07-14-01">
+      <name>Kauner Ridge</name>
     </region>
     <region regionID="AT-07-14-02">
       <name>Kühtai - Geigen Ridge</name>
@@ -746,8 +734,20 @@
     <region regionID="AT-07-14-03">
       <name>Sellrain - Alpein Mountains</name>
     </region>
-    <region regionID="AT-07-04-01">
-      <name>Karwendel Mountains West</name>
+    <region regionID="AT-07-14-04">
+      <name>Kalkkögel</name>
+    </region>
+    <region regionID="AT-07-14-05">
+      <name>Serles Ridge</name>
+    </region>
+    <region regionID="AT-07-15">
+      <name>Tuxer Alps West</name>
+    </region>
+    <region regionID="AT-07-16">
+      <name>Tuxer Alps East</name>
+    </region>
+    <region regionID="AT-07-17-01">
+      <name>Kitzbühel Alps Wildschönau</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -768,14 +768,14 @@
       <elevation uom="m">
         <upperBound>2800</upperBound>
       </elevation>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -792,11 +792,11 @@
       <elevation uom="m">
         <lowerBound>2500</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>few</frequency>
@@ -833,63 +833,63 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <AT-07-02-02>considerable</AT-07-02-02>
-            <AT-07-02-02>considerable</AT-07-02-02>
-            <AT-07-02-02>considerable</AT-07-02-02>
-            <AT-07-14-01>considerable</AT-07-14-01>
-            <AT-07-14-01>considerable</AT-07-14-01>
-            <AT-07-14-01>considerable</AT-07-14-01>
-            <AT-07-10>considerable</AT-07-10>
-            <AT-07-10>considerable</AT-07-10>
-            <AT-07-10>considerable</AT-07-10>
-            <AT-07-17-01>considerable</AT-07-17-01>
-            <AT-07-17-01>considerable</AT-07-17-01>
-            <AT-07-17-01>considerable</AT-07-17-01>
-            <AT-07-11>considerable</AT-07-11>
-            <AT-07-11>considerable</AT-07-11>
-            <AT-07-11>considerable</AT-07-11>
             <AT-07-01>considerable</AT-07-01>
             <AT-07-01>considerable</AT-07-01>
             <AT-07-01>considerable</AT-07-01>
-            <AT-07-12>considerable</AT-07-12>
-            <AT-07-12>considerable</AT-07-12>
-            <AT-07-12>considerable</AT-07-12>
-            <AT-07-13>considerable</AT-07-13>
-            <AT-07-13>considerable</AT-07-13>
-            <AT-07-13>considerable</AT-07-13>
+            <AT-07-02-02>considerable</AT-07-02-02>
+            <AT-07-02-02>considerable</AT-07-02-02>
+            <AT-07-02-02>considerable</AT-07-02-02>
             <AT-07-03>considerable</AT-07-03>
             <AT-07-03>considerable</AT-07-03>
             <AT-07-03>considerable</AT-07-03>
-            <AT-07-15>considerable</AT-07-15>
-            <AT-07-15>considerable</AT-07-15>
-            <AT-07-15>considerable</AT-07-15>
-            <AT-07-16>considerable</AT-07-16>
-            <AT-07-16>considerable</AT-07-16>
-            <AT-07-16>considerable</AT-07-16>
+            <AT-07-04-01>considerable</AT-07-04-01>
+            <AT-07-04-01>considerable</AT-07-04-01>
+            <AT-07-04-01>considerable</AT-07-04-01>
             <AT-07-07>considerable</AT-07-07>
             <AT-07-07>considerable</AT-07-07>
             <AT-07-07>considerable</AT-07-07>
             <AT-07-08>considerable</AT-07-08>
             <AT-07-08>considerable</AT-07-08>
             <AT-07-08>considerable</AT-07-08>
-            <AT-07-14-04>considerable</AT-07-14-04>
-            <AT-07-14-04>considerable</AT-07-14-04>
-            <AT-07-14-04>considerable</AT-07-14-04>
             <AT-07-09>considerable</AT-07-09>
             <AT-07-09>considerable</AT-07-09>
             <AT-07-09>considerable</AT-07-09>
-            <AT-07-14-05>considerable</AT-07-14-05>
-            <AT-07-14-05>considerable</AT-07-14-05>
-            <AT-07-14-05>considerable</AT-07-14-05>
+            <AT-07-10>considerable</AT-07-10>
+            <AT-07-10>considerable</AT-07-10>
+            <AT-07-10>considerable</AT-07-10>
+            <AT-07-11>considerable</AT-07-11>
+            <AT-07-11>considerable</AT-07-11>
+            <AT-07-11>considerable</AT-07-11>
+            <AT-07-12>considerable</AT-07-12>
+            <AT-07-12>considerable</AT-07-12>
+            <AT-07-12>considerable</AT-07-12>
+            <AT-07-13>considerable</AT-07-13>
+            <AT-07-13>considerable</AT-07-13>
+            <AT-07-13>considerable</AT-07-13>
+            <AT-07-14-01>considerable</AT-07-14-01>
+            <AT-07-14-01>considerable</AT-07-14-01>
+            <AT-07-14-01>considerable</AT-07-14-01>
             <AT-07-14-02>considerable</AT-07-14-02>
             <AT-07-14-02>considerable</AT-07-14-02>
             <AT-07-14-02>considerable</AT-07-14-02>
             <AT-07-14-03>considerable</AT-07-14-03>
             <AT-07-14-03>considerable</AT-07-14-03>
             <AT-07-14-03>considerable</AT-07-14-03>
-            <AT-07-04-01>considerable</AT-07-04-01>
-            <AT-07-04-01>considerable</AT-07-04-01>
-            <AT-07-04-01>considerable</AT-07-04-01>
+            <AT-07-14-04>considerable</AT-07-14-04>
+            <AT-07-14-04>considerable</AT-07-14-04>
+            <AT-07-14-04>considerable</AT-07-14-04>
+            <AT-07-14-05>considerable</AT-07-14-05>
+            <AT-07-14-05>considerable</AT-07-14-05>
+            <AT-07-14-05>considerable</AT-07-14-05>
+            <AT-07-15>considerable</AT-07-15>
+            <AT-07-15>considerable</AT-07-15>
+            <AT-07-15>considerable</AT-07-15>
+            <AT-07-16>considerable</AT-07-16>
+            <AT-07-16>considerable</AT-07-16>
+            <AT-07-16>considerable</AT-07-16>
+            <AT-07-17-01>considerable</AT-07-17-01>
+            <AT-07-17-01>considerable</AT-07-17-01>
+            <AT-07-17-01>considerable</AT-07-17-01>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -906,20 +906,20 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
+    <region regionID="IT-32-TN-07">
+      <name>Northern Lagorai</name>
+    </region>
+    <region regionID="IT-32-TN-08">
+      <name>Southern Lagorai</name>
+    </region>
+    <region regionID="IT-32-TN-09">
+      <name>Latemar</name>
+    </region>
     <region regionID="IT-32-TN-13">
       <name>Primiero - Pale di S. Martino</name>
     </region>
     <region regionID="IT-32-TN-16">
       <name>Fassa Valley</name>
-    </region>
-    <region regionID="IT-32-TN-08">
-      <name>Southern Lagorai</name>
-    </region>
-    <region regionID="IT-32-TN-07">
-      <name>Northern Lagorai</name>
-    </region>
-    <region regionID="IT-32-TN-09">
-      <name>Latemar</name>
     </region>
     <dangerRating>
       <mainValue>considerable</mainValue>
@@ -940,11 +940,11 @@
       <elevation uom="m">
         <upperBound>2200</upperBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>some</frequency>
@@ -961,11 +961,11 @@
       <elevation uom="m">
         <lowerBound>2400</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>few</frequency>
@@ -1002,21 +1002,21 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
+            <IT-32-TN-07>moderate</IT-32-TN-07>
+            <IT-32-TN-07>moderate</IT-32-TN-07>
+            <IT-32-TN-07>moderate</IT-32-TN-07>
+            <IT-32-TN-08>moderate</IT-32-TN-08>
+            <IT-32-TN-08>moderate</IT-32-TN-08>
+            <IT-32-TN-08>moderate</IT-32-TN-08>
+            <IT-32-TN-09>moderate</IT-32-TN-09>
+            <IT-32-TN-09>moderate</IT-32-TN-09>
+            <IT-32-TN-09>moderate</IT-32-TN-09>
             <IT-32-TN-13>moderate</IT-32-TN-13>
             <IT-32-TN-13>moderate</IT-32-TN-13>
             <IT-32-TN-13>moderate</IT-32-TN-13>
             <IT-32-TN-16>moderate</IT-32-TN-16>
             <IT-32-TN-16>moderate</IT-32-TN-16>
             <IT-32-TN-16>moderate</IT-32-TN-16>
-            <IT-32-TN-08>moderate</IT-32-TN-08>
-            <IT-32-TN-08>moderate</IT-32-TN-08>
-            <IT-32-TN-08>moderate</IT-32-TN-08>
-            <IT-32-TN-07>moderate</IT-32-TN-07>
-            <IT-32-TN-07>moderate</IT-32-TN-07>
-            <IT-32-TN-07>moderate</IT-32-TN-07>
-            <IT-32-TN-09>moderate</IT-32-TN-09>
-            <IT-32-TN-09>moderate</IT-32-TN-09>
-            <IT-32-TN-09>moderate</IT-32-TN-09>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -1033,23 +1033,23 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-05">
-      <name>Brandenberg Alps</name>
-    </region>
-    <region regionID="AT-07-06">
-      <name>Kaiser Mountains - Waidring Alps</name>
-    </region>
-    <region regionID="AT-07-18">
-      <name>Kitzbühel Alps Wildseeloder</name>
-    </region>
     <region regionID="AT-07-02-01">
       <name>Ammergau Alps South</name>
     </region>
     <region regionID="AT-07-04-02">
       <name>Karwendel Mountains East</name>
     </region>
+    <region regionID="AT-07-05">
+      <name>Brandenberg Alps</name>
+    </region>
+    <region regionID="AT-07-06">
+      <name>Kaiser Mountains - Waidring Alps</name>
+    </region>
     <region regionID="AT-07-17-02">
       <name>Kitzbühel Alps Brixental</name>
+    </region>
+    <region regionID="AT-07-18">
+      <name>Kitzbühel Alps Wildseeloder</name>
     </region>
     <dangerRating>
       <mainValue>moderate</mainValue>
@@ -1058,14 +1058,14 @@
     <avalancheProblem>
       <problemType>wet_snow</problemType>
       <elevation uom="m"/>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -1102,24 +1102,24 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <AT-07-05>moderate</AT-07-05>
-            <AT-07-05>moderate</AT-07-05>
-            <AT-07-05>moderate</AT-07-05>
-            <AT-07-06>moderate</AT-07-06>
-            <AT-07-06>moderate</AT-07-06>
-            <AT-07-06>moderate</AT-07-06>
-            <AT-07-18>moderate</AT-07-18>
-            <AT-07-18>moderate</AT-07-18>
-            <AT-07-18>moderate</AT-07-18>
             <AT-07-02-01>considerable</AT-07-02-01>
             <AT-07-02-01>moderate</AT-07-02-01>
             <AT-07-02-01>moderate</AT-07-02-01>
             <AT-07-04-02>considerable</AT-07-04-02>
             <AT-07-04-02>moderate</AT-07-04-02>
             <AT-07-04-02>moderate</AT-07-04-02>
+            <AT-07-05>moderate</AT-07-05>
+            <AT-07-05>moderate</AT-07-05>
+            <AT-07-05>moderate</AT-07-05>
+            <AT-07-06>moderate</AT-07-06>
+            <AT-07-06>moderate</AT-07-06>
+            <AT-07-06>moderate</AT-07-06>
             <AT-07-17-02>considerable</AT-07-17-02>
             <AT-07-17-02>moderate</AT-07-17-02>
             <AT-07-17-02>moderate</AT-07-17-02>
+            <AT-07-18>moderate</AT-07-18>
+            <AT-07-18>moderate</AT-07-18>
+            <AT-07-18>moderate</AT-07-18>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -1136,11 +1136,11 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-28">
-      <name>Schober Group West</name>
-    </region>
     <region regionID="AT-07-26-02">
       <name>Goldried</name>
+    </region>
+    <region regionID="AT-07-28">
+      <name>Schober Group West</name>
     </region>
     <region regionID="AT-07-29-03">
       <name>Kreuzeck Group East Tirol</name>
@@ -1152,14 +1152,14 @@
     <avalancheProblem>
       <problemType>wet_snow</problemType>
       <elevation uom="m"/>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -1196,12 +1196,12 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <AT-07-28>moderate</AT-07-28>
-            <AT-07-28>moderate</AT-07-28>
-            <AT-07-28>moderate</AT-07-28>
             <AT-07-26-02>considerable</AT-07-26-02>
             <AT-07-26-02>moderate</AT-07-26-02>
             <AT-07-26-02>moderate</AT-07-26-02>
+            <AT-07-28>moderate</AT-07-28>
+            <AT-07-28>moderate</AT-07-28>
+            <AT-07-28>moderate</AT-07-28>
             <AT-07-29-03>moderate</AT-07-29-03>
             <AT-07-29-03>moderate</AT-07-29-03>
             <AT-07-29-03>moderate</AT-07-29-03>
@@ -1221,11 +1221,11 @@
       <endTime>2026-04-13T15:00:00Z</endTime>
     </validTime>
     <unscheduled>false</unscheduled>
-    <region regionID="AT-07-29-02">
-      <name>Lienz Dolomites</name>
-    </region>
     <region regionID="AT-07-29-01">
       <name>Carnic Alps East Tirol</name>
+    </region>
+    <region regionID="AT-07-29-02">
+      <name>Lienz Dolomites</name>
     </region>
     <dangerRating>
       <mainValue>moderate</mainValue>
@@ -1234,14 +1234,14 @@
     <avalancheProblem>
       <problemType>wet_snow</problemType>
       <elevation uom="m"/>
-      <aspect>SW</aspect>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
-      <aspect>S</aspect>
-      <aspect>W</aspect>
-      <aspect>NW</aspect>
       <aspect>E</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
+      <aspect>SW</aspect>
+      <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>some</frequency>
@@ -1278,12 +1278,12 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
-            <AT-07-29-02>low</AT-07-29-02>
-            <AT-07-29-02>low</AT-07-29-02>
-            <AT-07-29-02>moderate</AT-07-29-02>
             <AT-07-29-01>low</AT-07-29-01>
             <AT-07-29-01>low</AT-07-29-01>
             <AT-07-29-01>moderate</AT-07-29-01>
+            <AT-07-29-02>low</AT-07-29-02>
+            <AT-07-29-02>low</AT-07-29-02>
+            <AT-07-29-02>moderate</AT-07-29-02>
           </dangerRatings>
         </tendencyProgression>
       </ALBINA>
@@ -1309,32 +1309,32 @@
     <region regionID="IT-32-BZ-17">
       <name>Dolomites of Fiemme North</name>
     </region>
-    <region regionID="IT-32-TN-12">
-      <name>Prealps</name>
-    </region>
-    <region regionID="IT-32-TN-15">
-      <name>Cembra Valley</name>
-    </region>
     <region regionID="IT-32-TN-03">
       <name>Bondone and Stivo</name>
-    </region>
-    <region regionID="IT-32-TN-14">
-      <name>Vallarsa</name>
-    </region>
-    <region regionID="IT-32-TN-17">
-      <name>Western Nonsberg Alps</name>
     </region>
     <region regionID="IT-32-TN-06">
       <name>Folgaria - Lavarone</name>
     </region>
-    <region regionID="IT-32-TN-18">
-      <name>Ledro Valley</name>
+    <region regionID="IT-32-TN-10">
+      <name>Marzola - Valsugana</name>
     </region>
     <region regionID="IT-32-TN-11">
       <name>Paganella</name>
     </region>
-    <region regionID="IT-32-TN-10">
-      <name>Marzola - Valsugana</name>
+    <region regionID="IT-32-TN-12">
+      <name>Prealps</name>
+    </region>
+    <region regionID="IT-32-TN-14">
+      <name>Vallarsa</name>
+    </region>
+    <region regionID="IT-32-TN-15">
+      <name>Cembra Valley</name>
+    </region>
+    <region regionID="IT-32-TN-17">
+      <name>Western Nonsberg Alps</name>
+    </region>
+    <region regionID="IT-32-TN-18">
+      <name>Ledro Valley</name>
     </region>
     <region regionID="IT-32-TN-21">
       <name>Pine' - Mocheni Valley</name>
@@ -1358,11 +1358,11 @@
       <elevation uom="m">
         <lowerBound>2000</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
+      <aspect>E</aspect>
       <aspect>W</aspect>
       <aspect>NW</aspect>
-      <aspect>E</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>very_poor</snowpackStability>
       <frequency>few</frequency>
@@ -1399,42 +1399,42 @@
             <dates>2026-04-12</dates>
           </dates>
           <dangerRatings>
+            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
+            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
+            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
             <IT-32-BZ-16>low</IT-32-BZ-16>
             <IT-32-BZ-16>low</IT-32-BZ-16>
             <IT-32-BZ-16>low</IT-32-BZ-16>
             <IT-32-BZ-17>low</IT-32-BZ-17>
             <IT-32-BZ-17>low</IT-32-BZ-17>
             <IT-32-BZ-17>low</IT-32-BZ-17>
-            <IT-32-TN-12>low</IT-32-TN-12>
-            <IT-32-TN-12>low</IT-32-TN-12>
-            <IT-32-TN-12>low</IT-32-TN-12>
-            <IT-32-TN-15>low</IT-32-TN-15>
-            <IT-32-TN-15>low</IT-32-TN-15>
-            <IT-32-TN-15>low</IT-32-TN-15>
-            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
-            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
-            <IT-32-BZ-08-03>low</IT-32-BZ-08-03>
             <IT-32-TN-03>low</IT-32-TN-03>
             <IT-32-TN-03>low</IT-32-TN-03>
             <IT-32-TN-03>low</IT-32-TN-03>
-            <IT-32-TN-14>moderate</IT-32-TN-14>
-            <IT-32-TN-14>moderate</IT-32-TN-14>
-            <IT-32-TN-14>moderate</IT-32-TN-14>
-            <IT-32-TN-17>low</IT-32-TN-17>
-            <IT-32-TN-17>low</IT-32-TN-17>
-            <IT-32-TN-17>low</IT-32-TN-17>
             <IT-32-TN-06>moderate</IT-32-TN-06>
             <IT-32-TN-06>moderate</IT-32-TN-06>
             <IT-32-TN-06>moderate</IT-32-TN-06>
-            <IT-32-TN-18>low</IT-32-TN-18>
-            <IT-32-TN-18>low</IT-32-TN-18>
-            <IT-32-TN-18>low</IT-32-TN-18>
-            <IT-32-TN-11>low</IT-32-TN-11>
-            <IT-32-TN-11>low</IT-32-TN-11>
-            <IT-32-TN-11>low</IT-32-TN-11>
             <IT-32-TN-10>moderate</IT-32-TN-10>
             <IT-32-TN-10>moderate</IT-32-TN-10>
             <IT-32-TN-10>moderate</IT-32-TN-10>
+            <IT-32-TN-11>low</IT-32-TN-11>
+            <IT-32-TN-11>low</IT-32-TN-11>
+            <IT-32-TN-11>low</IT-32-TN-11>
+            <IT-32-TN-12>low</IT-32-TN-12>
+            <IT-32-TN-12>low</IT-32-TN-12>
+            <IT-32-TN-12>low</IT-32-TN-12>
+            <IT-32-TN-14>moderate</IT-32-TN-14>
+            <IT-32-TN-14>moderate</IT-32-TN-14>
+            <IT-32-TN-14>moderate</IT-32-TN-14>
+            <IT-32-TN-15>low</IT-32-TN-15>
+            <IT-32-TN-15>low</IT-32-TN-15>
+            <IT-32-TN-15>low</IT-32-TN-15>
+            <IT-32-TN-17>low</IT-32-TN-17>
+            <IT-32-TN-17>low</IT-32-TN-17>
+            <IT-32-TN-17>low</IT-32-TN-17>
+            <IT-32-TN-18>low</IT-32-TN-18>
+            <IT-32-TN-18>low</IT-32-TN-18>
+            <IT-32-TN-18>low</IT-32-TN-18>
             <IT-32-TN-21>moderate</IT-32-TN-21>
             <IT-32-TN-21>moderate</IT-32-TN-21>
             <IT-32-TN-21>moderate</IT-32-TN-21>
