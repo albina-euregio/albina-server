@@ -6,7 +6,8 @@ package eu.albina.caaml;
  */
 public enum CaamlCustomData {
 	/**
-	 * Danger level subdivision ({@code minus}, {@code neutral}, {@code plus}) as {@code dangerRatings[].customData.CH.subdivision}, following the SLF format.
+	 * Danger level subdivision as {@code avalancheProblems[].customData.CH.subdivision},
+	 * copied 1:1 from {@link eu.albina.model.enumerations.DangerRatingModificator} ({@code none}, {@code minus}, {@code equal}, {@code plus}).
 	 */
-	SLF_SUBDIVISION
+	SUBDIVISION
 }

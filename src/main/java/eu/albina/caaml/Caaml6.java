@@ -1,7 +1,6 @@
 package eu.albina.caaml;
 
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -26,7 +25,6 @@ import eu.albina.model.AvalancheProblem;
 import eu.albina.model.AvalancheReport;
 import eu.albina.model.EawsMatrixInformation;
 import eu.albina.model.enumerations.DangerRating;
-import eu.albina.model.enumerations.DangerRatingModificator;
 import eu.albina.model.enumerations.LanguageCode;
 
 public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, LanguageCode lang, Set<CaamlCustomData> customData) {
@@ -128,11 +126,7 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 				images.isEmpty() ? null : images),
 			new AvalancheBulletinCustomData.LwdTyrol(dangerPatterns)
 		));
-		List<org.caaml.v6.DangerRating> dangerRatings = getDangerRatings(avalancheBulletin).toList();
-		if (customData.contains(CaamlCustomData.SLF_SUBDIVISION)) {
-			dangerRatings.forEach(r -> setSubdivision(avalancheBulletin, r));
-		}
-		bulletin.setDangerRatings(dangerRatings);
+		bulletin.setDangerRatings(getDangerRatings(avalancheBulletin).toList());
 		bulletin.setHighlights(avalancheBulletin.getHighlightsIn(lang).orElse(null));
 		bulletin.setLang(lang.name());
 		bulletin.setMetaData(null);
@@ -164,29 +158,6 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 			.distinct();
 	}
 
-	/**
-	 * Sets the subdivision of the given danger rating to the highest danger rating modificator
-	 * of all avalanche problems of the corresponding daytime having the same danger rating.
-	 */
-	private static void setSubdivision(AvalancheBulletin avalancheBulletin, org.caaml.v6.DangerRating rating) {
-		AvalancheBulletinDaytimeDescription daytime = rating.getValidTimePeriod() == ValidTimePeriod.later
-			? avalancheBulletin.getAfternoon()
-			: avalancheBulletin.getForenoon();
-		if (daytime == null || rating.getMainValue() == null) {
-			return;
-		}
-		daytime.getAvalancheProblems().stream()
-			.filter(Objects::nonNull)
-			.map(AvalancheProblem::getEawsMatrixInformation)
-			.filter(Objects::nonNull)
-			.filter(m -> m.getDangerRating() != null && getMainValue(m.getDangerRating()) == rating.getMainValue())
-			.map(EawsMatrixInformation::getDangerRatingModificator)
-			.filter(m -> m != null && m != DangerRatingModificator.none)
-			.max(Comparator.naturalOrder())
-			.map(m -> m == DangerRatingModificator.equal ? "neutral" : m.name())
-			.ifPresent(subdivision -> rating.setCustomData(new DangerRatingCustomData(new DangerRatingCustomData.CH(subdivision))));
-	}
-
 	private static AvalancheBulletinCustomData.BulletinPhoto toCaamlBulletinPhoto(AvalancheBulletinPhoto photo) {
 		return new AvalancheBulletinCustomData.BulletinPhoto(
 			photo.getUrl(),
@@ -198,7 +169,7 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 			photo.getLongitude());
 	}
 
-	private static org.caaml.v6.AvalancheProblem getAvalancheProblem(AvalancheProblem p, ValidTimePeriod validTimePeriod) {
+	private org.caaml.v6.AvalancheProblem getAvalancheProblem(AvalancheProblem p, ValidTimePeriod validTimePeriod) {
 		if (p == null || p.getAvalancheProblem() == null) {
 			return null;
 		}
@@ -225,10 +196,14 @@ public record Caaml6(AvalancheReport avalancheReport, List<AvalancheReport> prev
 				result.setSnowpackStability(ExpectedSnowpackStability.forValue(matrixInformation.getSnowpackStability().toString()));
 			}
 		}
-		if (p.getAvalancheType() != null) {
-			result.setCustomData(new AvalancheProblemCustomData(
-				new AvalancheProblemCustomData.ALBINA(p.getAvalancheType().toString())
-			));
+		final AvalancheProblemCustomData.ALBINA albina = p.getAvalancheType() != null
+			? new AvalancheProblemCustomData.ALBINA(p.getAvalancheType().toString())
+			: null;
+		final AvalancheProblemCustomData.CH ch = customData.contains(CaamlCustomData.SUBDIVISION) && matrixInformation != null && matrixInformation.getDangerRatingModificator() != null
+			? new AvalancheProblemCustomData.CH(matrixInformation.getDangerRatingModificator().name())
+			: null;
+		if (albina != null || ch != null) {
+			result.setCustomData(new AvalancheProblemCustomData(albina, ch));
 		}
 
 		return result;

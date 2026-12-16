@@ -171,7 +171,7 @@ public class AvalancheBulletinService {
 			bulletins.forEach(b -> b.setPublishedRegions(b.getPublishedAndSavedRegions()));
 			AvalancheReport avalancheReport = AvalancheReport.of(bulletins, null, globalVariables.getLocalServerInstance());
 			avalancheReport.setStatus(BulletinStatus.draft);
-			return caaml.createCaaml(avalancheReport, List.of(), language, version, EnumSet.of(CaamlCustomData.SLF_SUBDIVISION));
+			return caaml.createCaaml(avalancheReport, List.of(), language, version, EnumSet.of(CaamlCustomData.SUBDIVISION));
 		} catch (RuntimeException e) {
 			logger.warn("Error loading bulletins", e);
 			throw new HttpStatusException(HttpStatus.BAD_REQUEST, e.getMessage());

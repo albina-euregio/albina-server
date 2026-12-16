@@ -205,9 +205,9 @@ public class CaamlTest {
 	@Test
 	public void toCAAMLv6_subdivision() throws Exception {
 		AvalancheReport avalancheReport = getAvalancheReport("2026-04-12.json");
-		Set<CaamlCustomData> customData = EnumSet.of(CaamlCustomData.SLF_SUBDIVISION);
+		Set<CaamlCustomData> customData = EnumSet.of(CaamlCustomData.SUBDIVISION);
 		String json = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6_JSON, customData);
-		Assertions.assertTrue(json.matches("(?s).*\\{\"CH\":\\{\"subdivision\":\"(minus|neutral|plus)\"}}.*"), json);
+		Assertions.assertTrue(json.matches("(?s).*\"CH\":\\{\"subdivision\":\"(none|minus|equal|plus)\"}.*"), json);
 		CaamlValidator.validateCaamlBulletin(json, CaamlVersion.V6_JSON);
 		String xml = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6, customData);
 		Assertions.assertTrue(xml.contains("<subdivision>"), xml);
