@@ -135,8 +135,12 @@ public class CaamlTest {
 		final AvalancheReport avalancheReport = getAvalancheReport(bulletinResource);
 		List<AvalancheReport> previousReports = Arrays.stream(previousBulletinResource).map(this::getAvalancheReport).toList();
 
-		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, CaamlVersion.V6_JSON);
-		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource.replaceFirst(".json$", ".xml"), CaamlVersion.V6);
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, Set.of());
+	}
+
+	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, Set<CaamlCustomData> customData) throws IOException, SAXException {
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, CaamlVersion.V6_JSON, customData);
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource.replaceFirst(".json$", ".xml"), CaamlVersion.V6, customData);
 	}
 
 	private AvalancheReport getAvalancheReport(String bulletinResource) {
@@ -149,8 +153,8 @@ public class CaamlTest {
 		}
 	}
 
-	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, CaamlVersion version) throws IOException, SAXException {
-		String caaml = this.caaml.createCaaml(avalancheReport, previousReports, LanguageCode.en, version);
+	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, CaamlVersion version, Set<CaamlCustomData> customData) throws IOException, SAXException {
+		String caaml = this.caaml.createCaaml(avalancheReport, previousReports, LanguageCode.en, version, customData);
 		// Files.write(Paths.get("src/test/resources/" + expectedCaamlResource), caaml.getBytes(StandardCharsets.UTF_8));
         String expected = Resources.toString(Resources.getResource(expectedCaamlResource), StandardCharsets.UTF_8);
 		if (version == CaamlVersion.V6_JSON) {
@@ -204,15 +208,7 @@ public class CaamlTest {
 
 	@Test
 	public void toCAAMLv6_subdivision() throws Exception {
-		AvalancheReport avalancheReport = getAvalancheReport("2026-04-12.json");
-		Set<CaamlCustomData> customData = EnumSet.of(CaamlCustomData.SUBDIVISION);
-		String json = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6_JSON, customData);
-		Assertions.assertTrue(json.matches("(?s).*\"CH\":\\{\"subdivision\":\"(none|minus|equal|plus)\"}.*"), json);
-		CaamlValidator.validateCaamlBulletin(json, CaamlVersion.V6_JSON);
-		String xml = caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6, customData);
-		Assertions.assertTrue(xml.contains("<subdivision>"), xml);
-		CaamlValidator.validateCaamlBulletin(xml, CaamlVersion.V6);
-		Assertions.assertFalse(caaml.createCaaml(avalancheReport, List.of(), LanguageCode.en, CaamlVersion.V6_JSON).contains("subdivision"));
+		toCAAMLv6(getAvalancheReport("2026-04-12.json"), List.of(), "2026-04-12.subdivision.caaml.v6.json", EnumSet.of(CaamlCustomData.SUBDIVISION));
 	}
 
 	@Test
