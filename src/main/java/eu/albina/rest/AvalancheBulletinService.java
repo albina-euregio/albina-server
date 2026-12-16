@@ -12,6 +12,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -29,6 +30,7 @@ import com.google.common.base.Stopwatch;
 import com.google.common.util.concurrent.RateLimiter;
 
 import eu.albina.caaml.Caaml;
+import eu.albina.caaml.CaamlCustomData;
 import eu.albina.caaml.CaamlVersion;
 import eu.albina.controller.AvalancheBulletinController;
 import eu.albina.controller.AvalancheReportController;
@@ -169,7 +171,7 @@ public class AvalancheBulletinService {
 			bulletins.forEach(b -> b.setPublishedRegions(b.getPublishedAndSavedRegions()));
 			AvalancheReport avalancheReport = AvalancheReport.of(bulletins, null, globalVariables.getLocalServerInstance());
 			avalancheReport.setStatus(BulletinStatus.draft);
-			return caaml.createCaaml(avalancheReport, List.of(), language, version);
+			return caaml.createCaaml(avalancheReport, List.of(), language, version, EnumSet.of(CaamlCustomData.SUBDIVISION));
 		} catch (RuntimeException e) {
 			logger.warn("Error loading bulletins", e);
 			throw new HttpStatusException(HttpStatus.BAD_REQUEST, e.getMessage());

@@ -8,7 +8,9 @@ import io.micronaut.serde.annotation.Serdeable;
 @Serdeable
 public record AvalancheProblemCustomData(
 	@JacksonXmlProperty(localName = "ALBINA")
-	ALBINA ALBINA
+	ALBINA ALBINA,
+	@JacksonXmlProperty(localName = "CH")
+	CH CH
 ) {
 
 
@@ -16,6 +18,15 @@ public record AvalancheProblemCustomData(
 	public record ALBINA(
 		@JacksonXmlElementWrapper(useWrapping = false) @JacksonXmlProperty(localName = "avalancheType")
 		String avalancheType
+	) {
+	}
+
+	/**
+	 * @param subdivision danger level subdivision, copied from {@link eu.albina.model.enumerations.DangerRatingModificator}: {@code none}, {@code minus}, {@code equal}, {@code plus}
+	 */
+	@Serdeable
+	public record CH(
+		String subdivision
 	) {
 	}
 }

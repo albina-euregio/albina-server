@@ -14,8 +14,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import eu.albina.AvalancheBulletinTestUtils;
@@ -133,8 +135,12 @@ public class CaamlTest {
 		final AvalancheReport avalancheReport = getAvalancheReport(bulletinResource);
 		List<AvalancheReport> previousReports = Arrays.stream(previousBulletinResource).map(this::getAvalancheReport).toList();
 
-		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, CaamlVersion.V6_JSON);
-		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource.replaceFirst(".json$", ".xml"), CaamlVersion.V6);
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, Set.of());
+	}
+
+	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, Set<CaamlCustomData> customData) throws IOException, SAXException {
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource, CaamlVersion.V6_JSON, customData);
+		toCAAMLv6(avalancheReport, previousReports, expectedCaamlResource.replaceFirst(".json$", ".xml"), CaamlVersion.V6, customData);
 	}
 
 	private AvalancheReport getAvalancheReport(String bulletinResource) {
@@ -147,8 +153,8 @@ public class CaamlTest {
 		}
 	}
 
-	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, CaamlVersion version) throws IOException, SAXException {
-		String caaml = this.caaml.createCaaml(avalancheReport, previousReports, LanguageCode.en, version);
+	private void toCAAMLv6(AvalancheReport avalancheReport, List<AvalancheReport> previousReports, String expectedCaamlResource, CaamlVersion version, Set<CaamlCustomData> customData) throws IOException, SAXException {
+		String caaml = this.caaml.createCaaml(avalancheReport, previousReports, LanguageCode.en, version, customData);
 		// Files.write(Paths.get("src/test/resources/" + expectedCaamlResource), caaml.getBytes(StandardCharsets.UTF_8));
         String expected = Resources.toString(Resources.getResource(expectedCaamlResource), StandardCharsets.UTF_8);
 		if (version == CaamlVersion.V6_JSON) {
@@ -198,6 +204,11 @@ public class CaamlTest {
 	@Test
 	public void toCAAMLv6_h() throws Exception {
 		toCAAMLv6("2026-04-13.json", "2026-04-13.caaml.v6.json", "2026-04-10.json", "2026-04-11.json", "2026-04-12.json");
+	}
+
+	@Test
+	public void toCAAMLv6_subdivision() throws Exception {
+		toCAAMLv6(getAvalancheReport("2026-04-12.json"), List.of(), "2026-04-12.subdivision.caaml.v6.json", EnumSet.of(CaamlCustomData.SUBDIVISION));
 	}
 
 	@Test
