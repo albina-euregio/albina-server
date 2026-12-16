@@ -25,14 +25,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>S</aspect>
-      <aspect>NW</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>many</frequency>
@@ -44,9 +44,9 @@
       <elevation uom="m">
         <lowerBound>2600</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>fair</snowpackStability>
       <frequency>few</frequency>
@@ -103,14 +103,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>S</aspect>
-      <aspect>NW</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>many</frequency>
@@ -122,9 +122,9 @@
       <elevation uom="m">
         <lowerBound>2600</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>fair</snowpackStability>
       <frequency>few</frequency>
@@ -181,14 +181,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>S</aspect>
-      <aspect>NW</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>many</frequency>
@@ -200,9 +200,9 @@
       <elevation uom="m">
         <lowerBound>2600</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>fair</snowpackStability>
       <frequency>few</frequency>
@@ -259,14 +259,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>S</aspect>
-      <aspect>NW</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>many</frequency>
@@ -278,9 +278,9 @@
       <elevation uom="m">
         <lowerBound>2600</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>fair</snowpackStability>
       <frequency>few</frequency>
@@ -337,14 +337,14 @@
       <elevation uom="m">
         <lowerBound>1800</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>E</aspect>
-      <aspect>S</aspect>
-      <aspect>NW</aspect>
       <aspect>SE</aspect>
-      <aspect>N</aspect>
+      <aspect>S</aspect>
       <aspect>SW</aspect>
       <aspect>W</aspect>
+      <aspect>NW</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>poor</snowpackStability>
       <frequency>many</frequency>
@@ -356,9 +356,9 @@
       <elevation uom="m">
         <lowerBound>2600</lowerBound>
       </elevation>
+      <aspect>N</aspect>
       <aspect>NE</aspect>
       <aspect>NW</aspect>
-      <aspect>N</aspect>
       <validTimePeriod>all_day</validTimePeriod>
       <snowpackStability>fair</snowpackStability>
       <frequency>few</frequency>

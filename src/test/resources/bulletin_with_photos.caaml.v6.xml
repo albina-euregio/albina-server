@@ -6,14 +6,11 @@
       <endTime>2026-03-25T16:00:00Z</endTime>
     </validTime>
     <unscheduled>true</unscheduled>
-    <region regionID="AT-07-14-04">
-      <name>Kalkkögel</name>
+    <region regionID="AT-07-03">
+      <name>Mieming Mountains</name>
     </region>
     <region regionID="AT-07-09">
       <name>Grieskogel Mountains</name>
-    </region>
-    <region regionID="AT-07-14-05">
-      <name>Serles Ridge</name>
     </region>
     <region regionID="AT-07-14-02">
       <name>Kühtai - Geigen Ridge</name>
@@ -21,11 +18,14 @@
     <region regionID="AT-07-14-03">
       <name>Sellrain - Alpein Mountains</name>
     </region>
+    <region regionID="AT-07-14-04">
+      <name>Kalkkögel</name>
+    </region>
+    <region regionID="AT-07-14-05">
+      <name>Serles Ridge</name>
+    </region>
     <region regionID="AT-07-22">
       <name>Stubai Alps Central</name>
-    </region>
-    <region regionID="AT-07-03">
-      <name>Mieming Mountains</name>
     </region>
     <dangerRating>
       <mainValue>low</mainValue>
