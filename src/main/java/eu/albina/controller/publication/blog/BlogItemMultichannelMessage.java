@@ -43,7 +43,7 @@ record BlogItemMultichannelMessage(BlogConfiguration config, Region region, Blog
 
 	@Override
 	public String getHtmlMessage() {
-		return Objects.requireNonNullElse(blogPost.content(), "") + EmailUtil.createFooterHtml(region, config.getLanguageCode());
+		return EmailUtil.makeImagesResponsive(Objects.requireNonNullElse(blogPost.content(), "")) + EmailUtil.createFooterHtml(region, config.getLanguageCode());
 	}
 
 	@Override

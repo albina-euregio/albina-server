@@ -194,4 +194,38 @@ public class EmailUtilTest {
 		Assertions.assertEquals("Tutte le quote", LanguageCode.it.getCaamlBundleString("elevation.all"));
 		Assertions.assertEquals("All elevations", LanguageCode.en.getCaamlBundleString("elevation.all"));
 	}
+
+	@Test
+	public void makeImagesResponsive() {
+		String html = "<figure class=\"wp-block-image size-large\"><img decoding=\"async\" width=\"1024\" height=\"683\" "
+			+ "src=\"https://blog.example/a-1024x683.jpg\" alt=\"\" srcset=\"https://blog.example/a-300x200.jpg 300w, https://blog.example/a-1024x683.jpg 1024w\" "
+			+ "sizes=\"(max-width: 1024px) 100vw, 1024px\" /></figure>"
+			+ "<div id=\"attachment_1\" style=\"width: 1034px\" class=\"wp-caption\"><img src=\"b.jpg\" width=\"300\" style=\"border:0\"></div>"
+			+ "<p><img src=\"c.jpg\"/></p>";
+		Assertions.assertEquals(
+			"<figure class=\"wp-block-image size-large\"><img decoding=\"async\" src=\"https://blog.example/a-1024x683.jpg\" alt=\"\" "
+				+ "width=\"600\" style=\"max-width:100%;height:auto;\" /></figure>"
+				+ "<div id=\"attachment_1\" style=\"max-width:1034px;width:100%\" class=\"wp-caption\"><img src=\"b.jpg\" style=\"border:0;max-width:100%;height:auto;\" width=\"300\"></div>"
+				+ "<p><img src=\"c.jpg\" width=\"600\" style=\"max-width:100%;height:auto;\" /></p>",
+			EmailUtil.makeImagesResponsive(html));
+	}
+
+	@Test
+	public void makeImagesResponsiveGallery() {
+		String html = "<p>before</p><figure class=\"wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex\">\n"
+			+ "<figure class=\"wp-block-image size-large\"><img loading=\"lazy\" decoding=\"async\" width=\"1296\" height=\"1920\" data-id=\"293\" src=\"a.jpg\" alt=\"\" class=\"wp-image-293\" "
+			+ "srcset=\"a-640x482.jpg 640w, a-2048x1542.jpg 2048w\" sizes=\"auto, (max-width: 1920px) 100vw, 1920px\" /></figure>\n"
+			+ "<figure class=\"wp-block-image size-large\"><img width=\"1920\" height=\"1446\" src=\"b.jpg\" alt=\"\" /><figcaption class=\"wp-element-caption\">Snow</figcaption></figure>\n"
+			+ "<figure class=\"wp-block-image size-large\"><img width=\"200\" height=\"100\" src=\"c.jpg\" alt=\"\" /></figure>\n"
+			+ "<figcaption class=\"blocks-gallery-caption wp-element-caption\">Gallery</figcaption></figure>\n<p class=\"wp-block-paragraph\"></p>";
+		String cell = "<td width=\"50%\" valign=\"top\" style=\"width: 50%; padding: 5px; vertical-align: top;\">";
+		Assertions.assertEquals(
+			"<p>before</p><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"width: 100%; margin-bottom: 10px;\">"
+				+ "<tr>" + cell + "<img loading=\"lazy\" decoding=\"async\" data-id=\"293\" src=\"a.jpg\" alt=\"\" class=\"wp-image-293\" style=\"max-width:100%;height:auto;\" width=\"290\" /></td>"
+				+ cell + "<img src=\"b.jpg\" alt=\"\" style=\"max-width:100%;height:auto;\" width=\"290\" /><p class=\"small\" style=\"font-size: 12px; margin: 5px 0 0;\">Snow</p></td></tr>"
+				+ "<tr>" + cell + "<img src=\"c.jpg\" alt=\"\" style=\"max-width:100%;height:auto;\" width=\"200\" /></td>" + cell + "&nbsp;</td></tr>"
+				+ "<tr><td colspan=\"2\" style=\"padding: 5px;\"><p class=\"small\" style=\"font-size: 12px; margin: 0;\">Gallery</p></td></tr></table>"
+				+ "\n<p class=\"wp-block-paragraph\"></p>",
+			EmailUtil.makeImagesResponsive(html));
+	}
 }
