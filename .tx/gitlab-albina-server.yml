@@ -1,0 +1,16 @@
+# Transifex GitLab integration config for Transifex project albina-server
+git:
+  filters:
+    - filter_type: file
+      file_format: KEYVALUEJSON
+      source_language: en
+      source_file: src/main/resources/i18n/caaml/en.json
+      translation_files_expression: src/main/resources/i18n/caaml/<lang>.json
+    - filter_type: file
+      file_format: PROPERTIESXML
+      source_language: en
+      source_file: src/main/resources/i18n/MessagesBundle.xml
+      translation_files_expression: src/main/resources/i18n/MessagesBundle_<lang>.xml
+settings:
+  language_mapping:
+    sl_SI: sl
