@@ -99,3 +99,23 @@ deploy to www2:
         - if: "$CI_COMMIT_TAG"
           when: manual
           allow_failure: true
+
+# Needs CI/CD variables TX_TOKEN (Transifex API token)
+# and TX_PUSH_TOKEN (Developer access token, write_repository).
+i18n:pull:
+    stage: build
+    image: node:26.10.0
+    needs: []
+    variables:
+        GIT_DEPTH: 0 # for tx pull --use-git-timestamps
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+          when: manual
+          allow_failure: true
+    script:
+        - (cd /usr/local/bin && curl -fsSL https://raw.githubusercontent.com/transifex/cli/master/install.sh | bash)
+        - tx pull --use-git-timestamps
+        - git add --all
+        - git diff --cached --quiet && echo "No translation changes" && exit 0
+        - 'git -c user.name="Transifex Bot" -c user.email="bot@transifex.invalid" commit -m "chore(i18n): update translations"'
+        - git push --force -o merge_request.create -o merge_request.target=$CI_DEFAULT_BRANCH -o merge_request.remove_source_branch "https://oauth2:${TX_PUSH_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git" HEAD:refs/heads/i18n/transifex
